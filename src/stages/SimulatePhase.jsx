@@ -1,133 +1,152 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../styles/SimulatePhase.css';
 import '../styles/Stations.css';
 import { BgSymbols } from '../components/TopNav.jsx';
 import { AUDIO_MAP } from '../audioMap.js';
 import { narrate, cheer, stopNarration } from '../audio.js';
 
-// 3 Real-World Animated Simulation Activities per Station (Grade 6 MOE Curriculum)
 const STATION_ACTIVITIES = {
   1: [
     {
       id: 1,
       title: "Activity 1: Bicycle Tire Tread",
-      desc: "Alex rides a bicycle. Move the slider to change the wheel radius, then unroll the rubber tread along the ruler to measure its circumference!",
+      desc: "Adjust the bike wheel's radius, then roll it 1 full turn to watch its tread unroll flat along the ruler!",
       radius: 7,
-      targetC: 44,
+      minR: 3,
+      maxR: 14,
       piVal: "22/7",
       unit: "cm",
       icon: "🚲",
       type: "wheel",
-      hint: "Remember: 1 full turn of the wheel covers a distance equal to its circumference (C = 2πr)!"
+      hint: "1 full turn covers a straight distance equal to its circumference: C = 2 × π × r!"
     },
     {
       id: 2,
-      title: "Activity 2: Juicy Watermelon Slice",
-      desc: "Chef Mario wraps ribbon around a circular watermelon. Adjust the radius, then unroll the ribbon flat to measure the outer boundary!",
+      title: "Activity 2: Watermelon Ribbon",
+      desc: "Chef Mario wraps ribbon around a watermelon slice. Change the radius and roll to measure its outer edge!",
       radius: 10,
-      targetC: 62.8,
+      minR: 4,
+      maxR: 14,
       piVal: "3.14",
       unit: "cm",
       icon: "🍉",
       type: "watermelon",
-      hint: "The ribbon wraps along the curved outer boundary: C = 2 × 3.14 × 10 = 62.8 cm!"
+      hint: "Notice that Unrolled Length ÷ Diameter is always right around 3.14 (π)!"
     },
     {
       id: 3,
       title: "Activity 3: Ferris Wheel Outer Rim",
-      desc: "Engineers string lights around a theme park Ferris wheel. Change the radius, then unroll the lights flat along the ground!",
+      desc: "Engineers string lights around a giant Ferris wheel. Adjust the radius and spin 1 full turn to unroll the cable!",
       radius: 14,
-      targetC: 88,
+      minR: 7,
+      maxR: 21,
       piVal: "22/7",
       unit: "m",
       icon: "🎡",
       type: "ferris",
-      hint: "Circumference = 2 × (22/7) × 14 = 88 meters around the rim!"
+      hint: "When r = 14 m and π = 22/7, C = 2 × (22/7) × 14 = 88 meters!"
     }
   ],
   2: [
     {
       id: 1,
       title: "Activity 1: Circular Flower Bed Fence",
-      desc: "A garden flower bed has diameter d = 14 m. Select different diameters and choose Pi to calculate how much fence is needed!",
+      desc: "Pick a diameter and Pi value, predict the fence length, then watch 3.14 diameters wrap around the rim!",
       diameter: 14,
       useFraction: true,
       unit: "m",
       icon: "🌺",
       type: "flower",
-      hint: "Formula: Circumference = Pi × Diameter. (22/7) × 14 = 44 m!"
+      hint: "Multiply Diameter by Pi: C = π × d. With d = 14 and π = 22/7: (22/7) × 14 = 44 m!"
     },
     {
       id: 2,
       title: "Activity 2: Wall Clock Gold Border",
-      desc: "A clockmaker needs gold trim around a clock face with diameter d = 20 cm. Compute C = 3.14 × d!",
+      desc: "A clockmaker fits gold trim around a clock (d = 20 cm). Predict C = 3.14 × d and test by wrapping diameters!",
       diameter: 20,
       useFraction: false,
       unit: "cm",
       icon: "⏰",
       type: "clock",
-      hint: "3.14 × 20 gives 62.8 cm border length around the clock face!"
+      hint: "With d = 20 and π = 3.14: 3.14 × 20 = 62.8 cm!"
     },
     {
       id: 3,
       title: "Activity 3: Running Track Circular Turn",
-      desc: "Athletes sprint along a curved stadium bend with diameter d = 70 m. Calculate 1 full turn around the bend!",
+      desc: "Athletes sprint around a stadium track (d = 70 m). Test C = π × d and see how 3.14 diameters equal 1 lap!",
       diameter: 70,
       useFraction: true,
       unit: "m",
       icon: "🏃",
       type: "track",
-      hint: "C = (22/7) × 70 = 220 meters total running distance around the track!"
+      hint: "With d = 70 and π = 22/7: (22/7) × 70 = 220 meters!"
     }
   ],
   3: [
     {
       id: 1,
       title: "Activity 1: Measuring a Tree Trunk",
-      desc: "A forester wraps measuring tape around a tree trunk (C = 44 cm, π = 22/7). Work backwards to find its diameter!",
+      desc: "A forester measures around a tree trunk (C = 44 cm, π = 22/7). Adjust the probe slider or type d to match!",
       givenC: 44,
       piVal: "22/7",
       targetD: 14,
+      defaultProbe: 8,
+      minProbe: 2,
+      maxProbe: 28,
+      stepProbe: 1,
       ask: "diameter (d)",
       unit: "cm",
       icon: "🌲",
       type: "tree",
-      hint: "Diameter = Circumference ÷ Pi = 44 ÷ (22/7) = 14 cm!"
+      hint: "Work backwards: d = C ÷ π = 44 ÷ (22/7) = 44 × 7 ÷ 22."
     },
     {
       id: 2,
       title: "Activity 2: Swimming Pool Safety Rope",
-      desc: "A pool guard measures safety rope (C = 62.8 m, π = 3.14). Work backwards to find the circular pool's radius!",
+      desc: "A lifeguard measures a pool's outer rope (C = 62.8 m, π = 3.14). Probe different radii to match 62.8 m!",
       givenC: 62.8,
       piVal: "3.14",
       targetD: 10,
+      defaultProbe: 6,
+      minProbe: 2,
+      maxProbe: 20,
+      stepProbe: 1,
       ask: "radius (r)",
       unit: "m",
       icon: "🏊",
       type: "pool",
-      hint: "Radius = Circumference ÷ (2 × 3.14) = 62.8 ÷ 6.28 = 10 m!"
+      hint: "Work backwards: r = C ÷ (2 × π) = 62.8 ÷ (2 × 3.14) = 62.8 ÷ 6.28."
     },
     {
       id: 3,
       title: "Activity 3: Giant Gold Coin Edge",
-      desc: "A museum curator measures a ceremonial gold coin (C = 88 cm, π = 22/7). Work backwards to find its diameter!",
+      desc: "A curator measures a ceremonial gold coin (C = 88 cm, π = 22/7). Find its unknown diameter (d)!",
       givenC: 88,
       piVal: "22/7",
       targetD: 28,
+      defaultProbe: 14,
+      minProbe: 7,
+      maxProbe: 42,
+      stepProbe: 1,
       ask: "diameter (d)",
       unit: "cm",
       icon: "🪙",
       type: "coin",
-      hint: "Diameter = Circumference ÷ Pi = 88 ÷ (22/7) = 28 cm!"
+      hint: "Divide Circumference by Pi: d = 88 ÷ (22/7) = 88 × 7 ÷ 22."
     }
   ]
 };
 
 const STATIONS = [
-  { id: 1, name: "Station 1: String Wrap", icon: "🎗️", desc: "Unroll string along ruler" },
-  { id: 2, name: "Station 2: Formula Lab", icon: "📐", desc: "Test C = πd & C = 2πr" },
-  { id: 3, name: "Station 3: Inverse Solver", icon: "🧩", desc: "Find r or d from C" }
+  { id: 1, name: "Station 1: String Wrap & Roll", icon: "🎗️" },
+  { id: 2, name: "Station 2: Diameter Wrap Lab", icon: "📐" },
+  { id: 3, name: "Station 3: Inverse Probe Lab", icon: "🧩" }
 ];
+
+function formatNum(val) {
+  const rounded = Math.round(val * 100) / 100;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/\.?0+$/, '');
+}
 
 export function SimulatePhase({ muted, onNext }) {
   const [station, setStation] = useState(1);
@@ -135,48 +154,178 @@ export function SimulatePhase({ muted, onNext }) {
 
   // Station 1 State
   const [customRadius, setCustomRadius] = useState(7);
-  const [unrolled, setUnrolled] = useState(false);
+  const [unrollProgress, setUnrollProgress] = useState(0);
+  const [isRolling, setIsRolling] = useState(false);
 
   // Station 2 State
   const [customDiameter, setCustomDiameter] = useState(14);
   const [useFraction, setUseFraction] = useState(true);
+  const [wrapProgress, setWrapProgress] = useState(0);
+  const [isWrapping, setIsWrapping] = useState(false);
+  const [predictInput, setPredictInput] = useState('');
+  const [predictFeedback, setPredictFeedback] = useState(null);
 
   // Station 3 State
+  const [probeVal, setProbeVal] = useState(8);
   const [reverseAnswer, setReverseAnswer] = useState('');
   const [reverseFeedback, setReverseFeedback] = useState(null);
   const [showHint, setShowHint] = useState(false);
 
+  const animRef = useRef(null);
   const currentActivity = STATION_ACTIVITIES[station][actIdx];
 
+  const cancelAnim = () => {
+    if (animRef.current) {
+      cancelAnimationFrame(animRef.current);
+      animRef.current = null;
+    }
+    setIsRolling(false);
+    setIsWrapping(false);
+  };
+
   useEffect(() => {
-    setUnrolled(false);
+    cancelAnim();
+    setUnrollProgress(0);
+    setWrapProgress(0);
+    setPredictInput('');
+    setPredictFeedback(null);
     setReverseAnswer('');
     setReverseFeedback(null);
     setShowHint(false);
-    if (station === 1) setCustomRadius(currentActivity.radius);
-    if (station === 2) setCustomDiameter(currentActivity.diameter);
+
+    if (station === 1) {
+      setCustomRadius(currentActivity.radius);
+    } else if (station === 2) {
+      setCustomDiameter(currentActivity.diameter);
+      setUseFraction(currentActivity.useFraction);
+    } else if (station === 3) {
+      setProbeVal(currentActivity.defaultProbe);
+    }
+
     const key = `sim_${station}_${actIdx + 1}`;
     if (AUDIO_MAP[key]) narrate(AUDIO_MAP[key], !muted);
-    return () => stopNarration();
+    return () => {
+      cancelAnim();
+      stopNarration();
+    };
   }, [station, actIdx, muted]);
 
-  const handleUnroll = () => {
-    setUnrolled(true);
-    cheer("Awesome! Ribbon unrolled flat along the ruler!");
+  // Station 1 Calculations
+  const piNum1 = currentActivity.piVal === "22/7" ? 22 / 7 : 3.14;
+  const computedC1 = Number((2 * piNum1 * customRadius).toFixed(2));
+  const currentRolledDist = Number((computedC1 * unrollProgress).toFixed(2));
+  const currentRatio1 = customRadius > 0 ? (currentRolledDist / (customRadius * 2)) : 0;
+
+  // Station 2 Calculations
+  const piNum2 = useFraction ? 22 / 7 : 3.14;
+  const computedC2 = Number((piNum2 * customDiameter).toFixed(2));
+  const wrappedDiameters = wrapProgress * piNum2;
+  const wrappedLength2 = Number((wrapProgress * computedC2).toFixed(2));
+
+  // Station 3 Calculations
+  const isAskingRadius = currentActivity.ask?.includes("radius");
+  const piNum3 = currentActivity.piVal === "22/7" ? 22 / 7 : 3.14;
+  const probeC3 = isAskingRadius
+    ? Number((2 * piNum3 * probeVal).toFixed(2))
+    : Number((piNum3 * probeVal).toFixed(2));
+  const probeDiff = Number((probeC3 - (currentActivity.givenC || 0)).toFixed(2));
+
+  // Smooth Animation Runners
+  const runRollAnimation = () => {
+    cancelAnim();
+    setIsRolling(true);
+    setUnrollProgress(0);
+    const start = performance.now();
+    const duration = 1500;
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      setUnrollProgress(eased);
+      if (t < 1) {
+        animRef.current = requestAnimationFrame(tick);
+      } else {
+        setIsRolling(false);
+        animRef.current = null;
+        cheer("Awesome! Ribbon unrolled flat along the ruler!");
+      }
+    };
+    animRef.current = requestAnimationFrame(tick);
   };
 
-  const handleReverseCheck = () => {
-    const num = parseFloat(reverseAnswer);
-    if (num === currentActivity.targetD) {
+  const runWrapAnimation = (onCompleteCheer = false) => {
+    cancelAnim();
+    setIsWrapping(true);
+    setWrapProgress(0);
+    const start = performance.now();
+    const duration = 1600;
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      setWrapProgress(eased);
+      if (t < 1) {
+        animRef.current = requestAnimationFrame(tick);
+      } else {
+        setIsWrapping(false);
+        animRef.current = null;
+        if (onCompleteCheer) {
+          cheer("Correct! Excellent circumference math!");
+        }
+      }
+    };
+    animRef.current = requestAnimationFrame(tick);
+  };
+
+  const handlePredictCheck = () => {
+    const num = parseFloat(predictInput);
+    if (Number.isNaN(num)) {
+      setPredictFeedback({
+        success: false,
+        text: "Enter your estimate first, or click 'Wrap Diameters'!"
+      });
+      return;
+    }
+    const diff = Math.abs(num - computedC2);
+    if (diff <= 0.25) {
+      setPredictFeedback({
+        success: true,
+        text: `🎉 Spot on! ${useFraction ? '22/7' : '3.14'} × ${customDiameter} = ${formatNum(computedC2)} ${currentActivity.unit}!`
+      });
+      runWrapAnimation(true);
+    } else {
+      setPredictFeedback({
+        success: false,
+        text: `Not quite (${num} ${currentActivity.unit}). Try ${useFraction ? '22/7' : '3.14'} × ${customDiameter}, then watch the wrap!`
+      });
+      runWrapAnimation(false);
+    }
+  };
+
+  const handleReverseCheck = (valToCheck) => {
+    const raw = valToCheck !== undefined ? valToCheck : reverseAnswer;
+    const num = parseFloat(raw);
+    if (Number.isNaN(num)) {
+      setReverseFeedback({
+        success: false,
+        text: `Slide the test circle or enter a number for ${currentActivity.ask}!`
+      });
+      return;
+    }
+    if (Math.abs(num - currentActivity.targetD) < 0.01) {
+      setProbeVal(currentActivity.targetD);
+      setReverseAnswer(String(currentActivity.targetD));
       setReverseFeedback({
         success: true,
-        text: `🎉 Amazing job! ${currentActivity.ask} = ${currentActivity.targetD} ${currentActivity.unit}!`
+        text: `🎉 Exact match! ${currentActivity.ask} = ${currentActivity.targetD} ${currentActivity.unit}!`
       });
       cheer("Awesome reverse engineering!");
     } else {
+      const testC = isAskingRadius ? 2 * piNum3 * num : piNum3 * num;
+      const comparison = testC < currentActivity.givenC ? "too small" : "too large";
       setReverseFeedback({
         success: false,
-        text: `Try again! Hint: ${currentActivity.ask} = ${currentActivity.targetD} ${currentActivity.unit}`
+        text: `With ${num} ${currentActivity.unit}, C = ${formatNum(testC)} ${currentActivity.unit} (${comparison}). Try adjusting!`
       });
     }
   };
@@ -201,18 +350,35 @@ export function SimulatePhase({ muted, onNext }) {
     }
   };
 
-  const computedC1 = currentActivity.piVal === "22/7"
-    ? Math.round((22 / 7) * 2 * customRadius)
-    : Number((2 * 3.14 * customRadius).toFixed(2));
+  // Large SVG Geometry: Station 1 (720 x 400)
+  const s1Min = currentActivity.minR || 3;
+  const s1Max = currentActivity.maxR || 14;
+  const s1Rpx = 52 + ((customRadius - s1Min) / (s1Max - s1Min)) * 24; // 52..76 px
+  const s1CircumPx = 2 * Math.PI * s1Rpx; // max 477 px
+  const s1StartX = 115;
+  const s1GroundY = 295;
+  const s1IsStationary = currentActivity.type === 'ferris';
+  const s1Cx = s1IsStationary ? s1StartX : s1StartX + unrollProgress * s1CircumPx;
+  const s1Cy = s1GroundY - s1Rpx;
+  const s1RotDeg = unrollProgress * 360;
+  const s1UnrolledEndX = s1StartX + unrollProgress * s1CircumPx;
 
-  const computedC2 = useFraction
-    ? Math.round((22 / 7) * customDiameter)
-    : Number((3.14 * customDiameter).toFixed(2));
+  // Large SVG Geometry: Station 2 (720 x 400)
+  const s2Rpx = 86 + ((customDiameter - 7) / (70 - 7)) * 46; // 86..132 px
+  const s2Cx = 215;
+  const s2Cy = 200;
+  const s2RingR = s2Rpx + 15;
+  const s2RingCircum = 2 * Math.PI * s2RingR;
+  const s2Arc1 = (Math.min(wrappedDiameters, 1) / piNum2) * s2RingCircum;
+  const s2Arc2 = (Math.max(0, Math.min(wrappedDiameters - 1, 1)) / piNum2) * s2RingCircum;
+  const s2Arc3 = (Math.max(0, Math.min(wrappedDiameters - 2, 1)) / piNum2) * s2RingCircum;
+  const s2Arc4 = (Math.max(0, wrappedDiameters - 3) / piNum2) * s2RingCircum;
 
-  // Dynamic scaling for the centered circle
-  // Base SVG is 260x260, circle radius scales smoothly based on inputs
-  const dynamicRadiusStation1 = 45 + (customRadius / 14) * 60; // 45 to 105 px
-  const dynamicRadiusStation2 = 45 + (customDiameter / 70) * 60; // 45 to 105 px
+  // Large SVG Geometry: Station 3 (720 x 400)
+  const s3TargetRpx = 112;
+  const s3Scale = Math.max(0.36, Math.min(1.24, probeVal / (currentActivity.targetD || 14)));
+  const s3ProbeRpx = s3TargetRpx * s3Scale;
+  const s3Matched = Math.abs(probeDiff) < 0.25;
 
   return (
     <div className="sim-wrap select-none">
@@ -221,21 +387,27 @@ export function SimulatePhase({ muted, onNext }) {
       <div className="sim-card glass-card fade-in-up">
         {/* Top Stations Tab Bar */}
         <div className="sim-tabs" role="tablist">
-          {STATIONS.map((st) => (
-            <button
-              key={st.id}
-              role="tab"
-              aria-selected={station === st.id}
-              className={`sim-tab ${station === st.id ? 'active' : ''}`}
-              onClick={() => {
-                setStation(st.id);
-                setActIdx(0);
-              }}
-            >
-              <span className="tab-icon">{st.icon}</span>
-              <span className="tab-name">{st.name}</span>
-            </button>
-          ))}
+          <div className="sim-tabs-group">
+            {STATIONS.map((st) => (
+              <button
+                key={st.id}
+                role="tab"
+                aria-selected={station === st.id}
+                className={`sim-tab ${station === st.id ? 'active' : ''}`}
+                onClick={() => {
+                  setStation(st.id);
+                  setActIdx(0);
+                }}
+              >
+                <span className="tab-icon">{st.icon}</span>
+                <span>{st.name}</span>
+              </button>
+            ))}
+          </div>
+
+          <span className="sim-lab-badge">
+            Simulation Lab • Station {station} of 3
+          </span>
         </div>
 
         {/* Station Content Area */}
@@ -243,370 +415,720 @@ export function SimulatePhase({ muted, onNext }) {
           <div className="station-wrap">
             {/* Station Header */}
             <div className="station-header">
-              <div className="flex items-center gap-2">
-                <span style={{ fontSize: '1.4rem' }}>{currentActivity.icon}</span>
+              <div className="station-title-group">
+                <div className="station-icon-badge">{currentActivity.icon}</div>
                 <h3 className="station-title">{currentActivity.title}</h3>
               </div>
 
-              {/* Step Roadmap Breadcrumbs */}
-              <div className="step-roadmap hidden sm:flex">
-                <span className="step-badge active">Step 1: Set Circle Size 📏</span>
-                <span className="text-slate-400 text-xs">→</span>
-                <span className="step-badge active">Step 2: Understand Formula 🧠</span>
-                <span className="text-slate-400 text-xs">→</span>
-                <span className="step-badge active">Step 3: Measure & Verify 🎉</span>
-              </div>
+              <div className="station-header-right">
+                <div className="step-roadmap">
+                  <span className="step-badge">1. Adjust</span>
+                  <span className="text-slate-400 font-bold">→</span>
+                  <span className="step-badge">2. Simulate</span>
+                  <span className="text-slate-400 font-bold">→</span>
+                  <span className="step-badge">3. Discover</span>
+                </div>
 
-              <div className="station-target-box">
-                <span className="station-target-label">Activity</span>
-                <span className="station-target-num">{actIdx + 1} / 3</span>
+                <div className="station-target-box">
+                  <span className="station-target-label">Activity</span>
+                  <span className="station-target-num">{actIdx + 1} / 3</span>
+                </div>
               </div>
             </div>
 
-            {/* Centered Simulation Stage */}
-            <div className="sim-stage-centered">
-              {/* Center Circle Arena */}
-              <div className="sim-circle-arena">
-                <div className="sim-circle-svg-wrap">
-                  {/* STATION 1: WHEEL / WATERMELON / FERRIS WHEEL (CENTERED) */}
-                  {station === 1 && currentActivity.type === 'wheel' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(56,189,248,0.55)]">
-                      {/* Outer Tire */}
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1} fill="#1e293b" stroke="#0f172a" strokeWidth="10" />
-                      {/* Tire Tread */}
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 - 4} fill="none" stroke="#64748b" strokeWidth="2.5" strokeDasharray="6 5" />
-                      {/* Inner Rim */}
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 - 10} fill="#f1f5f9" stroke="#94a3b8" strokeWidth="4" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 - 18} fill="#0f172a" />
-                      {/* Spokes */}
-                      {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle, i) => {
-                        const rad = (angle * Math.PI) / 180;
-                        const rOuter = dynamicRadiusStation1 - 18;
-                        return <line key={i} x1="120" y1="110" x2={120 + rOuter * Math.cos(rad)} y2={110 + rOuter * Math.sin(rad)} stroke="#cbd5e1" strokeWidth="1.8" />;
-                      })}
-                      {/* Hub */}
-                      <circle cx="120" cy="110" r="14" fill="#38bdf8" stroke="#0369a1" strokeWidth="2.5" />
-                      <circle cx="120" cy="110" r="4.5" fill="#ffffff" />
-                      {/* Radius Line */}
-                      <line x1="120" y1="110" x2={120 + dynamicRadiusStation1} y2="110" stroke="#facc15" strokeWidth="3.5" />
-                      <text x={120 + dynamicRadiusStation1 / 2} y="102" fill="#facc15" fontSize="15" fontWeight="900" textAnchor="middle">r = {customRadius} {currentActivity.unit}</text>
-                      {/* Outer boundary indicator */}
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 + 5} fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="5 3" opacity="0.8" />
-                    </svg>
-                  )}
-
-                  {station === 1 && currentActivity.type === 'watermelon' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(239,68,68,0.55)]">
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1} fill="#15803d" stroke="#facc15" strokeWidth="4" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 - 6} fill="#bbf7d0" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 - 12} fill="#dc2626" />
-                      <line x1="120" y1="110" x2={120 + dynamicRadiusStation1 - 12} y2="110" stroke="#ffffff" strokeWidth="3.5" strokeDasharray="4 3" />
-                      <circle cx="120" cy="110" r="5" fill="#ffffff" />
-                      <text x={120 + dynamicRadiusStation1 / 2} y="102" fill="#ffffff" fontSize="15" fontWeight="900" textAnchor="middle">r = {customRadius} {currentActivity.unit}</text>
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 + 5} fill="none" stroke="#facc15" strokeWidth="2" strokeDasharray="5 3" opacity="0.8" />
-                    </svg>
-                  )}
-
-                  {station === 1 && currentActivity.type === 'ferris' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(168,85,247,0.55)]">
-                      <polygon points="120,110 75,210 165,210" fill="#1e1b4b" stroke="#4338ca" strokeWidth="3" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1} fill="none" stroke="#a855f7" strokeWidth="7" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 - 14} fill="none" stroke="#38bdf8" strokeWidth="3" strokeDasharray="4 4" />
-                      {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => {
-                        const rad = (angle * Math.PI) / 180;
-                        const rOuter = dynamicRadiusStation1;
-                        return <line key={i} x1="120" y1="110" x2={120 + rOuter * Math.cos(rad)} y2={110 + rOuter * Math.sin(rad)} stroke="#c084fc" strokeWidth="2" />;
-                      })}
-                      <circle cx="120" cy="110" r="11" fill="#facc15" stroke="#b45309" strokeWidth="2" />
-                      <line x1="120" y1="110" x2={120 + dynamicRadiusStation1} y2="110" stroke="#facc15" strokeWidth="3.5" />
-                      <text x={120 + dynamicRadiusStation1 / 2} y="102" fill="#facc15" fontSize="15" fontWeight="900" textAnchor="middle">r = {customRadius} {currentActivity.unit}</text>
-                      <circle cx="120" cy="110" r={dynamicRadiusStation1 + 6} fill="none" stroke="#c084fc" strokeWidth="2" strokeDasharray="5 3" opacity="0.8" />
-                    </svg>
-                  )}
-
-                  {/* STATION 2: FLOWER / CLOCK / TRACK (CENTERED) */}
-                  {station === 2 && currentActivity.type === 'flower' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(34,197,94,0.55)]">
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2} fill="#78350f" stroke="#f59e0b" strokeWidth="8" strokeDasharray="10 4" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 - 8} fill="#451a03" stroke="#15803d" strokeWidth="4" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 - 16} fill="#166534" opacity="0.4" />
-                      {/* Full Diameter Line Across Center */}
-                      <line x1={120 - dynamicRadiusStation2} y1="110" x2={120 + dynamicRadiusStation2} y2="110" stroke="#facc15" strokeWidth="3.5" strokeDasharray="5 3" />
-                      <rect x="60" y="96" width="120" height="28" rx="14" fill="#09090b" opacity="0.9" stroke="#facc15" strokeWidth="1.5" />
-                      <text x="120" y="115" fill="#facc15" fontSize="15" fontWeight="900" textAnchor="middle">d = {customDiameter} {currentActivity.unit}</text>
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 + 6} fill="none" stroke="#22c55e" strokeWidth="2" strokeDasharray="5 3" opacity="0.8" />
-                    </svg>
-                  )}
-
-                  {station === 2 && currentActivity.type === 'clock' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(245,158,11,0.55)]">
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2} fill="#78350f" stroke="#f59e0b" strokeWidth="8" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 - 8} fill="#fef3c7" stroke="#b45309" strokeWidth="3" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 - 14} fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-                      <line x1="120" y1="110" x2="85" y2="75" stroke="#0f172a" strokeWidth="5" strokeLinecap="round" />
-                      <line x1="120" y1="110" x2="160" y2="75" stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" />
-                      <circle cx="120" cy="110" r="6" fill="#f59e0b" stroke="#78350f" strokeWidth="1.5" />
-                      {/* Diameter Line */}
-                      <line x1={120 - dynamicRadiusStation2} y1="110" x2={120 + dynamicRadiusStation2} y2="110" stroke="#0284c7" strokeWidth="3" strokeDasharray="5 3" />
-                      <rect x="60" y="96" width="120" height="28" rx="14" fill="#0c4a6e" opacity="0.9" stroke="#38bdf8" strokeWidth="1.5" />
-                      <text x="120" y="115" fill="#f0f9ff" fontSize="15" fontWeight="900" textAnchor="middle">d = {customDiameter} {currentActivity.unit}</text>
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 + 6} fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="5 3" opacity="0.8" />
-                    </svg>
-                  )}
-
-                  {station === 2 && currentActivity.type === 'track' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(225,29,72,0.55)]">
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2} fill="#991b1b" stroke="#7f1d1d" strokeWidth="6" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 - 10} fill="none" stroke="#ffffff" strokeWidth="2" />
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 - 20} fill="#15803d" stroke="#166534" strokeWidth="2" />
-                      <text x="120" y="80" fill="#ffffff" fontSize="28" textAnchor="middle">🏃</text>
-                      <line x1={120 - dynamicRadiusStation2} y1="110" x2={120 + dynamicRadiusStation2} y2="110" stroke="#facc15" strokeWidth="3.5" strokeDasharray="5 3" />
-                      <rect x="60" y="96" width="120" height="28" rx="14" fill="#09090b" opacity="0.9" stroke="#facc15" strokeWidth="1.5" />
-                      <text x="120" y="115" fill="#facc15" fontSize="15" fontWeight="900" textAnchor="middle">d = {customDiameter} {currentActivity.unit}</text>
-                      <circle cx="120" cy="110" r={dynamicRadiusStation2 + 6} fill="none" stroke="#f43f5e" strokeWidth="2" strokeDasharray="5 3" opacity="0.8" />
-                    </svg>
-                  )}
-
-                  {/* STATION 3: INVERSE SOLVER (CENTERED) */}
-                  {station === 3 && currentActivity.type === 'tree' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(217,119,6,0.55)]">
-                      <circle cx="120" cy="110" r="95" fill="#451a03" stroke="#292524" strokeWidth="9" strokeDasharray="8 3" />
-                      <circle cx="120" cy="110" r="85" fill="#78350f" stroke="#a16207" strokeWidth="3" />
-                      <circle cx="120" cy="110" r="66" fill="#92400e" stroke="#ca8a04" strokeWidth="2" />
-                      <circle cx="120" cy="110" r="46" fill="#b45309" stroke="#f59e0b" strokeWidth="1.5" />
-                      <circle cx="120" cy="110" r="26" fill="#d97706" stroke="#fef08a" strokeWidth="1" />
-                      <circle cx="120" cy="110" r="90" fill="none" stroke="#facc15" strokeWidth="4" strokeDasharray="6 4" />
-                      <rect x="50" y="96" width="140" height="28" rx="14" fill="#09090b" opacity="0.9" stroke="#facc15" strokeWidth="1.5" />
-                      <text x="120" y="115" fill="#facc15" fontSize="15" fontWeight="900" textAnchor="middle">C = {currentActivity.givenC} {currentActivity.unit}</text>
-                    </svg>
-                  )}
-
-                  {station === 3 && currentActivity.type === 'pool' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(14,165,233,0.55)]">
-                      <circle cx="120" cy="110" r="95" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="7" strokeDasharray="12 4" />
-                      <circle cx="120" cy="110" r="85" fill="#0284c7" stroke="#38bdf8" strokeWidth="4" />
-                      <circle cx="120" cy="110" r="68" fill="#0369a1" opacity="0.7" />
-                      <text x="120" y="85" fill="#ffffff" fontSize="28" textAnchor="middle">🏊</text>
-                      <circle cx="120" cy="110" r="82" fill="none" stroke="#ffffff" strokeWidth="3" strokeDasharray="6 4" />
-                      <rect x="50" y="96" width="140" height="28" rx="14" fill="#09090b" opacity="0.9" stroke="#38bdf8" strokeWidth="1.5" />
-                      <text x="120" y="115" fill="#38bdf8" fontSize="15" fontWeight="900" textAnchor="middle">C = {currentActivity.givenC} {currentActivity.unit}</text>
-                    </svg>
-                  )}
-
-                  {station === 3 && currentActivity.type === 'coin' && (
-                    <svg width="220" height="200" viewBox="0 0 240 220" className="drop-shadow-[0_0_24px_rgba(245,158,11,0.55)]">
-                      <circle cx="120" cy="110" r="95" fill="#b45309" stroke="#f59e0b" strokeWidth="9" strokeDasharray="6 3" />
-                      <circle cx="120" cy="110" r="85" fill="#f59e0b" stroke="#78350f" strokeWidth="3" />
-                      <circle cx="120" cy="110" r="72" fill="#fef08a" stroke="#d97706" strokeWidth="2" />
-                      <text x="120" y="85" fill="#78350f" fontSize="36" textAnchor="middle">👑</text>
-                      <circle cx="120" cy="110" r="82" fill="none" stroke="#b45309" strokeWidth="3" strokeDasharray="6 4" />
-                      <rect x="50" y="96" width="140" height="28" rx="14" fill="#09090b" opacity="0.9" stroke="#facc15" strokeWidth="1.5" />
-                      <text x="120" y="115" fill="#facc15" fontSize="15" fontWeight="900" textAnchor="middle">C = {currentActivity.givenC} {currentActivity.unit}</text>
-                    </svg>
-                  )}
-                </div>
-
-                {/* Station 1: Animated Ruler & Unrolled Ribbon Display */}
-                {station === 1 && unrolled && (
-                  <div className="ruler-track fade-in-up">
-                    <div className="flex items-center justify-between text-xs text-cyan-300 font-black">
-                      <span>Ruler Start: 0 cm</span>
-                      <span className="text-amber-300 font-extrabold uppercase">Unrolled Distance: {computedC1} {currentActivity.unit}</span>
-                      <span>100 cm</span>
+            {/* Main 2-Column Simulation Lab Stage */}
+            <div className="sim-lab-grid">
+              {/* LEFT: HUGE Interactive Visual Canvas */}
+              <div className="sim-canvas-panel">
+                {/* Compact 1-row Telemetry HUD */}
+                {station === 1 && (
+                  <div className="sim-hud-strip">
+                    <div className="sim-hud-tile highlight-cyan">
+                      <span className="sim-hud-label">Diameter (d):</span>
+                      <span className="sim-hud-value">{customRadius * 2} {currentActivity.unit}</span>
                     </div>
-                    {/* Ruler SVG Track */}
-                    <svg width="100%" height="28" viewBox="0 0 400 28" className="bg-slate-950/80 rounded border border-cyan-400/40">
-                      {/* Ruler inch/cm tick marks */}
-                      {[...Array(21)].map((_, idx) => (
-                        <line key={idx} x1={idx * 20} y1="0" x2={idx * 20} y2={idx % 5 === 0 ? "14" : "7"} stroke="#94a3b8" strokeWidth="1.5" />
-                      ))}
-                      {/* Unrolled Ribbon filling across */}
-                      <rect x="0" y="14" width={Math.min(380, (computedC1 / 100) * 380)} height="12" rx="4" fill="url(#ribbonGrad)" />
+                    <div className="sim-hud-tile highlight-gold">
+                      <span className="sim-hud-label">Rolled:</span>
+                      <span className="sim-hud-value">{formatNum(currentRolledDist)} {currentActivity.unit}</span>
+                    </div>
+                    <div className={`sim-hud-tile ${unrollProgress >= 0.99 ? 'highlight-green' : ''}`}>
+                      <span className="sim-hud-label">Ratio (C ÷ d):</span>
+                      <span className="sim-hud-value">
+                        {unrollProgress > 0.02 ? currentRatio1.toFixed(2) : '0.00'}
+                        {unrollProgress >= 0.99 ? ' ≈ π' : ''}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {station === 2 && (
+                  <div className="sim-hud-strip">
+                    <div className="sim-hud-tile highlight-cyan">
+                      <span className="sim-hud-label">Diameter (d):</span>
+                      <span className="sim-hud-value">{customDiameter} {currentActivity.unit}</span>
+                    </div>
+                    <div className="sim-hud-tile highlight-gold">
+                      <span className="sim-hud-label">Wrapped:</span>
+                      <span className="sim-hud-value">{wrappedDiameters.toFixed(2)} d</span>
+                    </div>
+                    <div className={`sim-hud-tile ${wrapProgress >= 0.99 ? 'highlight-green' : ''}`}>
+                      <span className="sim-hud-label">Length:</span>
+                      <span className="sim-hud-value">{formatNum(wrappedLength2)} {currentActivity.unit}</span>
+                    </div>
+                  </div>
+                )}
+
+                {station === 3 && (
+                  <div className="sim-hud-strip">
+                    <div className="sim-hud-tile highlight-gold">
+                      <span className="sim-hud-label">Target C:</span>
+                      <span className="sim-hud-value">{currentActivity.givenC} {currentActivity.unit}</span>
+                    </div>
+                    <div className="sim-hud-tile highlight-cyan">
+                      <span className="sim-hud-label">Test {isAskingRadius ? 'r' : 'd'}:</span>
+                      <span className="sim-hud-value">{probeVal} {currentActivity.unit}</span>
+                    </div>
+                    <div className={`sim-hud-tile ${s3Matched ? 'highlight-green' : ''}`}>
+                      <span className="sim-hud-label">Your C:</span>
+                      <span className="sim-hud-value">{formatNum(probeC3)} {currentActivity.unit}</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Large Interactive SVG Canvas */}
+                <div className="sim-svg-stage">
+                  {station === 1 && (
+                    <svg viewBox="0 0 720 400" className="sim-svg-canvas" preserveAspectRatio="xMidYMid meet">
                       <defs>
-                        <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
+                        <linearGradient id="ribbonGold" x1="0" y1="0" x2="1" y2="0">
                           <stop offset="0%" stopColor="#f59e0b" />
                           <stop offset="100%" stopColor="#fde047" />
                         </linearGradient>
                       </defs>
+
+                      {/* Subtle Grid */}
+                      <line x1="40" y1="80" x2="680" y2="80" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+                      <line x1="40" y1="150" x2="680" y2="150" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+                      <line x1="40" y1="220" x2="680" y2="220" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+
+                      {/* Target Full Distance Guide */}
+                      <line
+                        x1={s1StartX}
+                        y1={s1GroundY}
+                        x2={s1StartX + s1CircumPx}
+                        y2={s1GroundY}
+                        stroke="rgba(148, 163, 184, 0.35)"
+                        strokeWidth="8"
+                        strokeDasharray="10 7"
+                        strokeLinecap="round"
+                      />
+
+                      {/* Calibrated Ruler Track */}
+                      <rect x="65" y={s1GroundY + 18} width="600" height="54" rx="12" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+                      {[0, 0.25, 0.5, 0.75, 1].map((frac, idx) => {
+                        const tx = s1StartX + frac * s1CircumPx;
+                        const labelVal = formatNum(frac * computedC1);
+                        return (
+                          <g key={idx}>
+                            <line x1={tx} y1={s1GroundY + 18} x2={tx} y2={s1GroundY + 38} stroke="#38bdf8" strokeWidth="3" />
+                            <text x={tx} y={s1GroundY + 59} fill="#f8fafc" fontSize="16" fontWeight="900" textAnchor="middle">
+                              {labelVal} {currentActivity.unit}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {Array.from({ length: 21 }).map((_, idx) => {
+                        const tx = s1StartX + (idx / 20) * s1CircumPx;
+                        return (
+                          <line
+                            key={idx}
+                            x1={tx}
+                            y1={s1GroundY + 18}
+                            x2={tx}
+                            y2={s1GroundY + (idx % 5 === 0 ? 35 : 27)}
+                            stroke="#64748b"
+                            strokeWidth="2"
+                          />
+                        );
+                      })}
+
+                      {/* Unrolled Ribbon on Ground */}
+                      {unrollProgress > 0.005 && (
+                        <g>
+                          <line
+                            x1={s1StartX}
+                            y1={s1GroundY}
+                            x2={s1UnrolledEndX}
+                            y2={s1GroundY}
+                            stroke="url(#ribbonGold)"
+                            strokeWidth="12"
+                            strokeLinecap="round"
+                          />
+                          {unrollProgress > 0.16 && (
+                            <g>
+                              <rect
+                                x={(s1StartX + s1UnrolledEndX) / 2 - 74}
+                                y={s1GroundY - 46}
+                                width="148"
+                                height="32"
+                                rx="16"
+                                fill="#09090b"
+                                stroke="#fbbf24"
+                                strokeWidth="2"
+                              />
+                              <text
+                                x={(s1StartX + s1UnrolledEndX) / 2}
+                                y={s1GroundY - 24}
+                                fill="#fde047"
+                                fontSize="17"
+                                fontWeight="900"
+                                textAnchor="middle"
+                              >
+                                {formatNum(currentRolledDist)} {currentActivity.unit}
+                              </text>
+                            </g>
+                          )}
+                        </g>
+                      )}
+
+                      {/* Start Pin */}
+                      <circle cx={s1StartX} cy={s1GroundY} r="7" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
+                      <text x={s1StartX} y={s1GroundY - 16} fill="#7dd3fc" fontSize="15" fontWeight="900" textAnchor="middle">START</text>
+
+                      {/* Rotating Circular Object */}
+                      {currentActivity.type === 'wheel' && (
+                        <g transform={`rotate(${s1RotDeg} ${s1Cx} ${s1Cy})`}>
+                          <circle cx={s1Cx} cy={s1Cy} r={s1Rpx} fill="#1e293b" stroke="#0f172a" strokeWidth="11" />
+                          <circle cx={s1Cx} cy={s1Cy} r={s1Rpx - 11} fill="#0f172a" stroke="#94a3b8" strokeWidth="4.5" />
+                          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg, i) => {
+                            const rad = (deg * Math.PI) / 180;
+                            const rIn = s1Rpx - 13;
+                            return <line key={i} x1={s1Cx} y1={s1Cy} x2={s1Cx + rIn * Math.cos(rad)} y2={s1Cy + rIn * Math.sin(rad)} stroke="#cbd5e1" strokeWidth="2.5" />;
+                          })}
+                          <circle cx={s1Cx} cy={s1Cy} r="14" fill="#38bdf8" stroke="#0369a1" strokeWidth="3" />
+                          <circle cx={s1Cx} cy={s1Cy + s1Rpx} r="7" fill="#ef4444" stroke="#ffffff" strokeWidth="2.5" />
+                        </g>
+                      )}
+
+                      {currentActivity.type === 'watermelon' && (
+                        <g transform={`rotate(${s1RotDeg} ${s1Cx} ${s1Cy})`}>
+                          <circle cx={s1Cx} cy={s1Cy} r={s1Rpx} fill="#15803d" stroke="#166534" strokeWidth="6" />
+                          <circle cx={s1Cx} cy={s1Cy} r={s1Rpx - 7} fill="#bbf7d0" />
+                          <circle cx={s1Cx} cy={s1Cy} r={s1Rpx - 13} fill="#dc2626" />
+                          {[35, 95, 155, 215, 275, 325].map((deg, i) => {
+                            const rad = (deg * Math.PI) / 180;
+                            const sr = (s1Rpx - 18) * 0.58;
+                            return <ellipse key={i} cx={s1Cx + sr * Math.cos(rad)} cy={s1Cy + sr * Math.sin(rad)} rx="3.5" ry="6" fill="#18181b" />;
+                          })}
+                          <circle cx={s1Cx} cy={s1Cy} r="6" fill="#ffffff" />
+                          <circle cx={s1Cx} cy={s1Cy + s1Rpx} r="7" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
+                        </g>
+                      )}
+
+                      {currentActivity.type === 'ferris' && (
+                        <g>
+                          <polygon points={`${s1Cx},${s1Cy} ${s1Cx - s1Rpx * 0.68},${s1GroundY} ${s1Cx + s1Rpx * 0.68},${s1GroundY}`} fill="rgba(30,27,75,0.8)" stroke="#6366f1" strokeWidth="4" />
+                          <g transform={`rotate(${s1RotDeg} ${s1Cx} ${s1Cy})`}>
+                            <circle cx={s1Cx} cy={s1Cy} r={s1Rpx} fill="none" stroke="#a855f7" strokeWidth="8" />
+                            <circle cx={s1Cx} cy={s1Cy} r={s1Rpx - 15} fill="none" stroke="#38bdf8" strokeWidth="3" strokeDasharray="5 5" />
+                            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, i) => {
+                              const rad = (deg * Math.PI) / 180;
+                              return (
+                                <g key={i}>
+                                  <line x1={s1Cx} y1={s1Cy} x2={s1Cx + s1Rpx * Math.cos(rad)} y2={s1Cy + s1Rpx * Math.sin(rad)} stroke="#c084fc" strokeWidth="2.5" />
+                                  <circle cx={s1Cx + s1Rpx * Math.cos(rad)} cy={s1Cy + s1Rpx * Math.sin(rad)} r="6.5" fill="#facc15" />
+                                </g>
+                              );
+                            })}
+                            <circle cx={s1Cx} cy={s1Cy} r="12" fill="#facc15" stroke="#b45309" strokeWidth="3" />
+                          </g>
+                        </g>
+                      )}
+
+                      {/* Remaining Wrapped Golden Ribbon on Rim */}
+                      {unrollProgress < 0.995 && (
+                        <circle
+                          cx={s1Cx}
+                          cy={s1Cy}
+                          r={s1Rpx + 5}
+                          fill="none"
+                          stroke="#fbbf24"
+                          strokeWidth="7"
+                          strokeLinecap="round"
+                          strokeDasharray={2 * Math.PI * (s1Rpx + 5)}
+                          strokeDashoffset={unrollProgress * 2 * Math.PI * (s1Rpx + 5)}
+                          transform={`rotate(90 ${s1Cx} ${s1Cy})`}
+                        />
+                      )}
+
+                      {/* Radius Measurement Badge */}
+                      <line x1={s1Cx} y1={s1Cy} x2={s1Cx + s1Rpx} y2={s1Cy} stroke="#facc15" strokeWidth="4" />
+                      <circle cx={s1Cx} cy={s1Cy} r="5.5" fill="#ffffff" />
+                      <rect x={s1Cx - 56} y={s1Cy - s1Rpx - 44} width="128" height="32" rx="16" fill="#09090b" stroke="#facc15" strokeWidth="2" />
+                      <text x={s1Cx + 8} y={s1Cy - s1Rpx - 22} fill="#fde047" fontSize="18" fontWeight="900" textAnchor="middle">
+                        r = {customRadius} {currentActivity.unit}
+                      </text>
                     </svg>
+                  )}
+
+                  {station === 2 && (
+                    <svg viewBox="0 0 720 400" className="sim-svg-canvas" preserveAspectRatio="xMidYMid meet">
+                      {currentActivity.type === 'flower' && (
+                        <g>
+                          <circle cx={s2Cx} cy={s2Cy} r={s2Rpx} fill="#78350f" stroke="#f59e0b" strokeWidth="8" strokeDasharray="12 5" />
+                          <circle cx={s2Cx} cy={s2Cy} r={s2Rpx - 10} fill="#14532d" stroke="#22c55e" strokeWidth="3.5" />
+                          {[-38, 0, 38].map((dx, i) => (
+                            <text key={i} x={s2Cx + dx} y={s2Cy - 32} fontSize="32" textAnchor="middle">🌸</text>
+                          ))}
+                        </g>
+                      )}
+                      {currentActivity.type === 'clock' && (
+                        <g>
+                          <circle cx={s2Cx} cy={s2Cy} r={s2Rpx} fill="#fef3c7" stroke="#f59e0b" strokeWidth="9" />
+                          <circle cx={s2Cx} cy={s2Cy} r={s2Rpx - 14} fill="#fffbeb" stroke="#d97706" strokeWidth="2.5" />
+                          <line x1={s2Cx} y1={s2Cy} x2={s2Cx - 38} y2={s2Cy - 45} stroke="#0f172a" strokeWidth="6" strokeLinecap="round" />
+                          <line x1={s2Cx} y1={s2Cy} x2={s2Cx + 52} y2={s2Cy - 34} stroke="#334155" strokeWidth="4" strokeLinecap="round" />
+                          <circle cx={s2Cx} cy={s2Cy} r="7" fill="#f59e0b" />
+                        </g>
+                      )}
+                      {currentActivity.type === 'track' && (
+                        <g>
+                          <circle cx={s2Cx} cy={s2Cy} r={s2Rpx} fill="#991b1b" stroke="#fca5a5" strokeWidth="6" />
+                          <circle cx={s2Cx} cy={s2Cy} r={s2Rpx - 16} fill="none" stroke="#ffffff" strokeWidth="2.5" strokeDasharray="7 5" />
+                          <circle cx={s2Cx} cy={s2Cy} r={s2Rpx - 28} fill="#15803d" stroke="#22c55e" strokeWidth="2.5" />
+                          <text x={s2Cx} y={s2Cy - 36} fontSize="36" textAnchor="middle">🏃</text>
+                        </g>
+                      )}
+
+                      {/* Full Diameter Line + Badge */}
+                      <line x1={s2Cx - s2Rpx} y1={s2Cy} x2={s2Cx + s2Rpx} y2={s2Cy} stroke="#38bdf8" strokeWidth="4.5" strokeDasharray="7 5" />
+                      <circle cx={s2Cx - s2Rpx} cy={s2Cy} r="6" fill="#38bdf8" />
+                      <circle cx={s2Cx + s2Rpx} cy={s2Cy} r="6" fill="#38bdf8" />
+                      <rect x={s2Cx - 74} y={s2Cy + 14} width="148" height="34" rx="17" fill="#09090b" stroke="#38bdf8" strokeWidth="2" />
+                      <text x={s2Cx} y={s2Cy + 37} fill="#7dd3fc" fontSize="18" fontWeight="900" textAnchor="middle">
+                        d = {customDiameter} {currentActivity.unit}
+                      </text>
+
+                      {/* 4 Colored Wrapping Diameter Arcs Around Rim */}
+                      <circle cx={s2Cx} cy={s2Cy} r={s2RingR} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="9" />
+                      {s2Arc1 > 0.5 && (
+                        <circle
+                          cx={s2Cx} cy={s2Cy} r={s2RingR} fill="none" stroke="#38bdf8" strokeWidth="10" strokeLinecap="round"
+                          strokeDasharray={`${s2Arc1} ${s2RingCircum}`}
+                          transform={`rotate(-90 ${s2Cx} ${s2Cy})`}
+                        />
+                      )}
+                      {s2Arc2 > 0.5 && (
+                        <circle
+                          cx={s2Cx} cy={s2Cy} r={s2RingR} fill="none" stroke="#4ade80" strokeWidth="10" strokeLinecap="round"
+                          strokeDasharray={`${s2Arc2} ${s2RingCircum}`}
+                          transform={`rotate(${-90 + (1 / piNum2) * 360} ${s2Cx} ${s2Cy})`}
+                        />
+                      )}
+                      {s2Arc3 > 0.5 && (
+                        <circle
+                          cx={s2Cx} cy={s2Cy} r={s2RingR} fill="none" stroke="#fbbf24" strokeWidth="10" strokeLinecap="round"
+                          strokeDasharray={`${s2Arc3} ${s2RingCircum}`}
+                          transform={`rotate(${-90 + (2 / piNum2) * 360} ${s2Cx} ${s2Cy})`}
+                        />
+                      )}
+                      {s2Arc4 > 0.5 && (
+                        <circle
+                          cx={s2Cx} cy={s2Cy} r={s2RingR} fill="none" stroke="#f472b6" strokeWidth="10" strokeLinecap="round"
+                          strokeDasharray={`${s2Arc4} ${s2RingCircum}`}
+                          transform={`rotate(${-90 + (3 / piNum2) * 360} ${s2Cx} ${s2Cy})`}
+                        />
+                      )}
+
+                      {/* Right Side: Diameter Wrap Legend & Meter */}
+                      <g transform="translate(405, 45)">
+                        <rect x="0" y="0" width="290" height="310" rx="18" fill="rgba(15, 23, 42, 0.88)" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
+                        <text x="145" y="34" fill="#fde047" fontSize="18" fontWeight="900" textAnchor="middle">
+                          How Many Diameters Fit?
+                        </text>
+
+                        {[
+                          { label: `1st d (${customDiameter} ${currentActivity.unit})`, color: "#38bdf8", fill: Math.min(1, wrappedDiameters) },
+                          { label: `2nd d (${customDiameter} ${currentActivity.unit})`, color: "#4ade80", fill: Math.max(0, Math.min(1, wrappedDiameters - 1)) },
+                          { label: `3rd d (${customDiameter} ${currentActivity.unit})`, color: "#fbbf24", fill: Math.max(0, Math.min(1, wrappedDiameters - 2)) },
+                          { label: `+0.14 d (extra piece!)`, color: "#f472b6", fill: Math.max(0, (wrappedDiameters - 3) / (piNum2 - 3)) }
+                        ].map((seg, i) => (
+                          <g key={i} transform={`translate(22, ${62 + i * 58})`}>
+                            <text x="0" y="16" fill="#f1f5f9" fontSize="16" fontWeight="800">{seg.label}</text>
+                            <rect x="0" y="26" width="246" height="16" rx="8" fill="rgba(255,255,255,0.1)" />
+                            <rect x="0" y="26" width={seg.fill * (i === 3 ? 52 : 246)} height="16" rx="8" fill={seg.color} />
+                          </g>
+                        ))}
+                      </g>
+                    </svg>
+                  )}
+
+                  {station === 3 && (
+                    <svg viewBox="0 0 720 400" className="sim-svg-canvas" preserveAspectRatio="xMidYMid meet">
+                      {/* Target Dashed Reference Ring */}
+                      <circle
+                        cx="205"
+                        cy="208"
+                        r={s3TargetRpx}
+                        fill="none"
+                        stroke="#fbbf24"
+                        strokeWidth="4.5"
+                        strokeDasharray="12 7"
+                        opacity="0.9"
+                      />
+                      <rect x="112" y="32" width="186" height="34" rx="17" fill="#09090b" stroke="#fbbf24" strokeWidth="2" />
+                      <text x="205" y="55" fill="#fde047" fontSize="18" fontWeight="900" textAnchor="middle">
+                        Target C = {currentActivity.givenC} {currentActivity.unit}
+                      </text>
+
+                      {/* Student's Scaled Test Circle */}
+                      {currentActivity.type === 'tree' && (
+                        <g>
+                          <circle cx="205" cy="208" r={s3ProbeRpx} fill="#451a03" stroke={s3Matched ? '#4ade80' : '#a16207'} strokeWidth="8" />
+                          <circle cx="205" cy="208" r={s3ProbeRpx * 0.78} fill="#78350f" stroke="#ca8a04" strokeWidth="2.5" />
+                          <circle cx="205" cy="208" r={s3ProbeRpx * 0.52} fill="#92400e" stroke="#f59e0b" strokeWidth="2" />
+                        </g>
+                      )}
+                      {currentActivity.type === 'pool' && (
+                        <g>
+                          <circle cx="205" cy="208" r={s3ProbeRpx} fill="#0284c7" stroke={s3Matched ? '#4ade80' : '#38bdf8'} strokeWidth="7" />
+                          <circle cx="205" cy="208" r={s3ProbeRpx * 0.75} fill="#0369a1" opacity="0.7" />
+                          <text x="205" y="182" fontSize="36" textAnchor="middle">🏊</text>
+                        </g>
+                      )}
+                      {currentActivity.type === 'coin' && (
+                        <g>
+                          <circle cx="205" cy="208" r={s3ProbeRpx} fill="#f59e0b" stroke={s3Matched ? '#4ade80' : '#fde047'} strokeWidth="7" />
+                          <circle cx="205" cy="208" r={s3ProbeRpx * 0.8} fill="#fef08a" stroke="#d97706" strokeWidth="2.5" />
+                          <text x="205" y="184" fontSize="36" textAnchor="middle">👑</text>
+                        </g>
+                      )}
+
+                      {/* Measurement Line (r or d) */}
+                      <line
+                        x1={isAskingRadius ? 205 : 205 - s3ProbeRpx}
+                        y1="208"
+                        x2={205 + s3ProbeRpx}
+                        y2="208"
+                        stroke="#38bdf8"
+                        strokeWidth="4.5"
+                      />
+                      <circle cx="205" cy="208" r="6" fill="#ffffff" />
+                      <rect x="128" y="222" width="154" height="34" rx="17" fill="#09090b" stroke="#38bdf8" strokeWidth="2" />
+                      <text x="205" y="245" fill="#7dd3fc" fontSize="18" fontWeight="900" textAnchor="middle">
+                        {isAskingRadius ? 'r' : 'd'} = {probeVal} {currentActivity.unit}
+                      </text>
+
+                      {/* Right Side: Live Match Gauge */}
+                      <g transform="translate(385, 52)">
+                        <rect x="0" y="0" width="310" height="296" rx="18" fill="rgba(15, 23, 42, 0.9)" stroke={s3Matched ? '#4ade80' : 'rgba(56,189,248,0.45)'} strokeWidth="2" />
+                        <text x="155" y="36" fill="#f8fafc" fontSize="19" fontWeight="900" textAnchor="middle">
+                          Circumference Match Meter
+                        </text>
+
+                        {/* Target Bar */}
+                        <text x="24" y="78" fill="#fde047" fontSize="16" fontWeight="800">
+                          Target: {currentActivity.givenC} {currentActivity.unit}
+                        </text>
+                        <rect x="24" y="90" width="262" height="22" rx="11" fill="rgba(255,255,255,0.1)" />
+                        <rect x="24" y="90" width="185" height="22" rx="11" fill="#fbbf24" />
+
+                        {/* Your Test Bar */}
+                        <text x="24" y="152" fill="#7dd3fc" fontSize="16" fontWeight="800">
+                          Your Circle: {formatNum(probeC3)} {currentActivity.unit}
+                        </text>
+                        <rect x="24" y="164" width="262" height="22" rx="11" fill="rgba(255,255,255,0.1)" />
+                        <rect
+                          x="24"
+                          y="164"
+                          width={Math.min(262, Math.max(14, (probeC3 / currentActivity.givenC) * 185))}
+                          height="22"
+                          rx="11"
+                          fill={s3Matched ? '#4ade80' : probeDiff < 0 ? '#38bdf8' : '#f87171'}
+                        />
+
+                        {/* Status Badge */}
+                        <rect
+                          x="24"
+                          y="214"
+                          width="262"
+                          height="50"
+                          rx="14"
+                          fill={s3Matched ? 'rgba(34,197,94,0.22)' : 'rgba(255,255,255,0.08)'}
+                          stroke={s3Matched ? '#4ade80' : 'rgba(255,255,255,0.22)'}
+                          strokeWidth="1.5"
+                        />
+                        <text x="155" y="245" fill={s3Matched ? '#86efac' : '#f8fafc'} fontSize="17" fontWeight="900" textAnchor="middle">
+                          {s3Matched
+                            ? '🎯 PERFECT MATCH!'
+                            : probeDiff < 0
+                              ? `Too Small (+${formatNum(Math.abs(probeDiff))} needed)`
+                              : `Too Big (-${formatNum(probeDiff)} over)`}
+                        </text>
+                      </g>
+                    </svg>
+                  )}
+                </div>
+
+                {/* Bottom Scrubber / Probe Bar */}
+                {station === 1 && (
+                  <div className="sim-scrubber-bar">
+                    <span className="sim-scrubber-label">Unroll Turn: {Math.round(unrollProgress * 100)}%</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={Math.round(unrollProgress * 100)}
+                      onChange={e => {
+                        cancelAnim();
+                        setUnrollProgress(Number(e.target.value) / 100);
+                      }}
+                      className="sim-range-slider"
+                      aria-label="Scrub unroll progress"
+                    />
+                    <button
+                      onClick={runRollAnimation}
+                      disabled={isRolling}
+                      className="btn btn-primary btn-sm"
+                    >
+                      {isRolling ? 'Rolling...' : '▶ Roll & Unroll'}
+                    </button>
+                  </div>
+                )}
+
+                {station === 2 && (
+                  <div className="sim-scrubber-bar">
+                    <span className="sim-scrubber-label">Wrap: {wrappedDiameters.toFixed(2)} × d</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={Math.round(wrapProgress * 100)}
+                      onChange={e => {
+                        cancelAnim();
+                        setWrapProgress(Number(e.target.value) / 100);
+                      }}
+                      className="sim-range-slider"
+                      aria-label="Scrub diameter wrap progress"
+                    />
+                    <button
+                      onClick={() => runWrapAnimation(false)}
+                      disabled={isWrapping}
+                      className="btn btn-primary btn-sm"
+                    >
+                      {isWrapping ? 'Wrapping...' : '▶ Wrap Diameters'}
+                    </button>
+                  </div>
+                )}
+
+                {station === 3 && (
+                  <div className="sim-scrubber-bar">
+                    <span className="sim-scrubber-label">
+                      Probe {isAskingRadius ? 'r' : 'd'}: {probeVal} {currentActivity.unit}
+                    </span>
+                    <input
+                      type="range"
+                      min={currentActivity.minProbe}
+                      max={currentActivity.maxProbe}
+                      step={currentActivity.stepProbe}
+                      value={probeVal}
+                      onChange={e => {
+                        const v = Number(e.target.value);
+                        setProbeVal(v);
+                        setReverseAnswer(String(v));
+                        setReverseFeedback(null);
+                      }}
+                      className="sim-range-slider"
+                      aria-label="Adjust test circle size"
+                    />
                   </div>
                 )}
               </div>
 
-              {/* 3 Clear Grade 6 Learning Steps (Grid Beneath Centered Circle) */}
-              <div className="steps-grid-3">
-                {/* STEP 1: Set Circle Size */}
-                <div className="step-card">
-                  <span className="step-card-num">Step 1: Set Circle Size 📏</span>
-                  {station === 1 && (
-                    <div className="flex flex-col gap-1.5 mt-1">
-                      <div className="flex items-center justify-between text-xs font-bold text-slate-200">
-                        <span>Radius (r):</span>
-                        <span className="text-amber-300 font-black bg-amber-400/15 px-2 py-0.5 rounded border border-amber-400/30">
-                          r = {customRadius} {currentActivity.unit}
-                        </span>
+              {/* RIGHT: Zero-Scroll Inquiry & Controls Panel (Prompt + 2 Clean Cards) */}
+              <div className="sim-controls-panel">
+                <div className="sim-scenario-banner">
+                  {currentActivity.desc}
+                </div>
+
+                {/* STATION 1 CONTROLS */}
+                {station === 1 && (
+                  <>
+                    <div className="sim-step-card">
+                      <div className="sim-step-heading">
+                        <span>1. Adjust Circle Size</span>
+                        <span className="sim-value-pill">r = {customRadius} {currentActivity.unit}</span>
                       </div>
                       <input
                         type="range"
-                        min="3"
-                        max="14"
+                        min={s1Min}
+                        max={s1Max}
                         value={customRadius}
                         onChange={e => {
+                          cancelAnim();
                           setCustomRadius(Number(e.target.value));
-                          setUnrolled(false);
+                          setUnrollProgress(0);
                         }}
-                        className="w-full h-2 accent-amber-400 cursor-pointer"
+                        className="sim-range-slider"
                       />
-                      <span className="text-[11px] text-slate-300">
-                        Diameter d = 2 × r = <b className="text-white">{customRadius * 2} {currentActivity.unit}</b>
-                      </span>
+                      <p className="sim-sub-note">
+                        Diameter d = <strong className="text-white">{customRadius * 2} {currentActivity.unit}</strong> &nbsp;•&nbsp; Using π = <strong className="text-cyan-300">{currentActivity.piVal}</strong>
+                      </p>
                     </div>
-                  )}
 
-                  {station === 2 && (
-                    <div className="flex flex-col gap-1.5 mt-1">
-                      <span className="text-xs font-bold text-slate-200">Choose Diameter (d):</span>
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className={`sim-step-card ${unrollProgress >= 0.99 ? 'accent-green' : 'accent-gold'}`}>
+                      <div className="sim-step-heading">
+                        <span>2. Formula & Verification</span>
+                      </div>
+                      <div className="sim-formula-box">
+                        C = 2 × {currentActivity.piVal} × {customRadius} = {formatNum(computedC1)} {currentActivity.unit}
+                      </div>
+                      {unrollProgress >= 0.99 ? (
+                        <div className="sim-feedback-box success">
+                          🎉 Verified! 1 full turn unrolled <strong>{formatNum(computedC1)} {currentActivity.unit}</strong> (C ÷ d ≈ π)!
+                        </div>
+                      ) : (
+                        <button onClick={runRollAnimation} className="btn btn-primary sim-action-btn">
+                          🎗️ Roll 1 Full Turn & Measure
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {/* STATION 2 CONTROLS */}
+                {station === 2 && (
+                  <>
+                    <div className="sim-step-card">
+                      <div className="sim-step-heading">
+                        <span>1. Set Diameter & Pi</span>
+                        <span className="sim-value-pill">d = {customDiameter} {currentActivity.unit}</span>
+                      </div>
+                      <div className="sim-chip-group">
                         {[7, 14, 20, 28, 70].map(val => (
                           <button
                             key={val}
-                            onClick={() => setCustomDiameter(val)}
-                            className={`px-2 py-0.5 rounded text-xs font-black transition cursor-pointer ${
-                              customDiameter === val ? 'bg-amber-400 text-slate-950 shadow scale-105' : 'bg-white/10 text-white hover:bg-white/20'
-                            }`}
+                            onClick={() => {
+                              cancelAnim();
+                              setCustomDiameter(val);
+                              setWrapProgress(0);
+                              setPredictFeedback(null);
+                            }}
+                            className={`sim-chip-btn ${customDiameter === val ? 'active-gold' : ''}`}
                           >
                             {val} {currentActivity.unit}
                           </button>
                         ))}
                       </div>
-                      <span className="text-[11px] text-slate-300">
-                        Radius r = d ÷ 2 = <b className="text-white">{customDiameter / 2} {currentActivity.unit}</b>
-                      </span>
-                    </div>
-                  )}
-
-                  {station === 3 && (
-                    <div className="flex flex-col gap-1 mt-1 text-xs text-slate-200 font-extrabold">
-                      <p>• Given Circumference: <b className="text-amber-300">{currentActivity.givenC} {currentActivity.unit}</b></p>
-                      <p>• Pi Constant: <b className="text-cyan-300">{currentActivity.piVal}</b></p>
-                      <p>• Goal: Find the unknown <b className="text-white">{currentActivity.ask}</b>!</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* STEP 2: Understand the Formula */}
-                <div className="step-card">
-                  <span className="step-card-num">Step 2: Understand Formula 🧠</span>
-                  {station === 1 && (
-                    <div className="flex flex-col gap-1 mt-1 text-xs text-slate-200 leading-snug font-bold">
-                      <p>Circumference (<b className="text-amber-300">C</b>) is the distance all the way around the outside edge.</p>
-                      <p className="bg-purple-950/70 p-1.5 rounded border border-purple-400/30 text-amber-300 font-black text-center text-xs">
-                        C = 2 × π × r &nbsp;(or π × d)
-                      </p>
-                      <p className="text-[11px] text-slate-300">
-                        Using π = <b className="text-cyan-300">{currentActivity.piVal}</b>
-                      </p>
-                    </div>
-                  )}
-
-                  {station === 2 && (
-                    <div className="flex flex-col gap-1 mt-1 text-xs text-slate-200 leading-snug font-bold">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <span className="text-xs">Choose Pi:</span>
-                        <button
-                          onClick={() => setUseFraction(true)}
-                          className={`px-2 py-0.5 rounded text-xs font-black cursor-pointer ${useFraction ? 'bg-cyan-400 text-slate-950 shadow' : 'bg-white/10 text-white'}`}
-                        >
-                          22/7
-                        </button>
-                        <button
-                          onClick={() => setUseFraction(false)}
-                          className={`px-2 py-0.5 rounded text-xs font-black cursor-pointer ${!useFraction ? 'bg-cyan-400 text-slate-950 shadow' : 'bg-white/10 text-white'}`}
-                        >
-                          3.14
-                        </button>
-                      </div>
-                      <p className="bg-purple-950/70 p-1 rounded border border-purple-400/30 text-amber-300 font-black text-center text-xs">
-                        C = Pi × Diameter
-                      </p>
-                      <span className="text-[11px] text-slate-300">
-                        {useFraction ? "Tip: 22/7 is great for multiples of 7!" : "Tip: 3.14 is standard decimal form."}
-                      </span>
-                    </div>
-                  )}
-
-                  {station === 3 && (
-                    <div className="flex flex-col gap-1 mt-1 text-xs text-slate-200 leading-snug font-bold">
-                      <p>Rearrange formula to work backwards:</p>
-                      <p className="bg-purple-950/70 p-1.5 rounded border border-purple-400/30 text-amber-300 font-black text-center text-xs">
-                        {currentActivity.ask.includes("diameter") ? "Diameter = C ÷ π" : "Radius = C ÷ (2 × π)"}
-                      </p>
-                      <span className="text-[11px] text-slate-300">
-                        Divide the total circumference by Pi to get the diameter!
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* STEP 3: Measure / Calculate & Verify */}
-                <div className="step-card">
-                  <span className="step-card-num">Step 3: Measure & Verify 🎉</span>
-                  {station === 1 && (
-                    <div className="flex flex-col gap-1.5 mt-1">
-                      {unrolled ? (
-                        <div className="bg-emerald-950/90 border border-emerald-400/50 p-2 rounded-xl text-center">
-                          <span className="text-[11px] font-bold text-emerald-300 block">Circumference Verified:</span>
-                          <span className="font-display font-black text-amber-300 text-sm sm:text-base">
-                            C = 2 × {currentActivity.piVal} × {customRadius} = {computedC1} {currentActivity.unit}
-                          </span>
+                      <div className="sim-control-row">
+                        <span>Choose Pi (π):</span>
+                        <div className="sim-chip-group">
+                          <button
+                            onClick={() => {
+                              setUseFraction(true);
+                              setPredictFeedback(null);
+                            }}
+                            className={`sim-chip-btn ${useFraction ? 'active-cyan' : ''}`}
+                          >
+                            22/7
+                          </button>
+                          <button
+                            onClick={() => {
+                              setUseFraction(false);
+                              setPredictFeedback(null);
+                            }}
+                            className={`sim-chip-btn ${!useFraction ? 'active-cyan' : ''}`}
+                          >
+                            3.14
+                          </button>
                         </div>
-                      ) : (
-                        <button
-                          onClick={handleUnroll}
-                          className="btn btn-primary btn-sm w-full py-2"
-                        >
-                          🎗️ Unroll Ribbon & Measure
-                        </button>
-                      )}
-                      <span className="text-[11px] text-slate-300 text-center">
-                        Watch the ribbon stretch flat along the ruler!
-                      </span>
-                    </div>
-                  )}
-
-                  {station === 2 && (
-                    <div className="flex flex-col gap-1 mt-1">
-                      <div className="bg-amber-400/15 border border-amber-400/50 p-2 rounded-xl text-center">
-                        <span className="text-[11px] font-bold text-amber-200 block">Calculation Result:</span>
-                        <span className="font-display font-black text-amber-300 text-sm sm:text-base">
-                          C = {useFraction ? `(22/7) × ${customDiameter}` : `3.14 × ${customDiameter}`} = {computedC2} {currentActivity.unit}
-                        </span>
                       </div>
-                      <span className="text-[11px] text-slate-300 text-center">
-                        Total fence/border length around the circle = <b>{computedC2} {currentActivity.unit}</b>
-                      </span>
                     </div>
-                  )}
 
-                  {station === 3 && (
-                    <div className="flex flex-col gap-1.5 mt-1">
-                      <div className="flex items-center gap-1.5">
+                    <div className={`sim-step-card ${wrapProgress >= 0.99 ? 'accent-green' : 'accent-gold'}`}>
+                      <div className="sim-step-heading">
+                        <span>2. Predict & Wrap (C = π × d)</span>
+                      </div>
+                      <div className="sim-formula-box">
+                        {wrapProgress >= 0.99
+                          ? `C = ${useFraction ? '(22/7)' : '3.14'} × ${customDiameter} = ${formatNum(computedC2)} ${currentActivity.unit}`
+                          : `3 diameters + 0.14d ≈ π × d`}
+                      </div>
+                      <div className="sim-input-row">
+                        <input
+                          type="number"
+                          step="0.1"
+                          placeholder={`Predict C (${currentActivity.unit})`}
+                          value={predictInput}
+                          onChange={e => setPredictInput(e.target.value)}
+                          className="sim-number-input"
+                        />
+                        <button onClick={handlePredictCheck} className="btn btn-primary btn-sm">
+                          Test & Wrap ▶
+                        </button>
+                        <button
+                          onClick={() => setShowHint(h => !h)}
+                          className="btn btn-outline btn-sm"
+                          title="Show Hint"
+                        >
+                          💡
+                        </button>
+                      </div>
+                      {showHint && (
+                        <div className="sim-feedback-box hint fade-in-up">
+                          💡 {currentActivity.hint}
+                        </div>
+                      )}
+                      {predictFeedback && (
+                        <div className={`sim-feedback-box ${predictFeedback.success ? 'success' : 'error'}`}>
+                          {predictFeedback.text}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {/* STATION 3 CONTROLS */}
+                {station === 3 && (
+                  <>
+                    <div className="sim-step-card">
+                      <div className="sim-step-heading">
+                        <span>1. Inverse Reasoning</span>
+                        <span className="sim-value-pill">C = {currentActivity.givenC} {currentActivity.unit}</span>
+                      </div>
+                      <div className="sim-formula-box">
+                        {isAskingRadius ? "Radius (r) = C ÷ (2 × π)" : "Diameter (d) = C ÷ π"}
+                      </div>
+                      <p className="sim-sub-note">
+                        Pi = <strong className="text-cyan-300">{currentActivity.piVal}</strong> &nbsp;•&nbsp; Find unknown <strong className="text-white">{currentActivity.ask}</strong>
+                      </p>
+                    </div>
+
+                    <div className={`sim-step-card ${reverseFeedback?.success ? 'accent-green' : 'accent-gold'}`}>
+                      <div className="sim-step-heading">
+                        <span>2. Probe & Verify Match</span>
+                      </div>
+                      <div className="sim-input-row">
                         <input
                           type="number"
                           placeholder={`Enter ${currentActivity.ask}`}
                           value={reverseAnswer}
-                          onChange={e => setReverseAnswer(e.target.value)}
-                          className="bg-[#1b123d] border border-cyan-400/60 rounded-xl px-2.5 py-1 text-white font-display font-black text-xs text-center outline-none focus:border-amber-400 flex-1 min-w-[90px]"
+                          onChange={e => {
+                            setReverseAnswer(e.target.value);
+                            const v = parseFloat(e.target.value);
+                            if (!Number.isNaN(v) && v > 0) setProbeVal(v);
+                          }}
+                          className="sim-number-input"
                         />
                         <button
-                          onClick={handleReverseCheck}
-                          className="btn btn-primary btn-sm px-2.5 py-1 text-xs"
+                          onClick={() => handleReverseCheck()}
+                          className="btn btn-primary btn-sm"
                         >
                           Check ✨
                         </button>
                         <button
                           onClick={() => setShowHint(h => !h)}
-                          className="btn btn-outline btn-sm px-2 py-1 text-xs"
+                          className="btn btn-outline btn-sm"
                           title="Show Hint"
                         >
                           💡
@@ -614,21 +1136,19 @@ export function SimulatePhase({ muted, onNext }) {
                       </div>
 
                       {showHint && (
-                        <div className="p-1.5 bg-amber-950/80 border border-amber-400/40 text-amber-200 rounded text-[11px] font-bold text-center fade-in-up">
+                        <div className="sim-feedback-box hint fade-in-up">
                           💡 {currentActivity.hint}
                         </div>
                       )}
 
                       {reverseFeedback && (
-                        <div className={`p-1.5 rounded-lg text-[11px] font-black text-center shadow ${
-                          reverseFeedback.success ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-400/60' : 'bg-rose-950/90 text-rose-300 border border-rose-400/60'
-                        }`}>
+                        <div className={`sim-feedback-box ${reverseFeedback.success ? 'success' : 'error'}`}>
                           {reverseFeedback.text}
                         </div>
                       )}
                     </div>
-                  )}
-                </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -646,8 +1166,10 @@ export function SimulatePhase({ muted, onNext }) {
 
           <div className="sim-progress-dots">
             {[0, 1, 2].map((i) => (
-              <span
+              <button
                 key={i}
+                onClick={() => setActIdx(i)}
+                aria-label={`Activity ${i + 1}`}
                 className={`sim-dot ${actIdx === i ? 'active' : actIdx > i ? 'done' : ''}`}
               />
             ))}

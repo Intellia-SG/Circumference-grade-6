@@ -38,7 +38,6 @@ export function IntroModal({ onBegin }) {
         <div className="journey-card-title">YOUR LEARNING JOURNEY</div>
         <div className="journey-steps-container">
           <div className="journey-row">
-            {/* Step 1: Wonder */}
             <div className="journey-step-item">
               <div className="journey-icon-circle" style={{ borderColor: 'rgba(192, 132, 252, 0.7)', background: 'rgba(93, 33, 145, 0.4)' }}>
                 🔍
@@ -51,7 +50,6 @@ export function IntroModal({ onBegin }) {
 
             <span className="journey-arrow">→</span>
 
-            {/* Step 2: Story */}
             <div className="journey-step-item">
               <div className="journey-icon-circle" style={{ borderColor: 'rgba(251, 146, 60, 0.7)', background: 'rgba(154, 52, 18, 0.4)' }}>
                 📖
@@ -64,7 +62,6 @@ export function IntroModal({ onBegin }) {
 
             <span className="journey-arrow">→</span>
 
-            {/* Step 3: Simulate */}
             <div className="journey-step-item">
               <div className="journey-icon-circle" style={{ borderColor: 'rgba(56, 189, 248, 0.7)', background: 'rgba(12, 74, 110, 0.4)' }}>
                 🧪
@@ -77,7 +74,6 @@ export function IntroModal({ onBegin }) {
 
             <span className="journey-arrow">→</span>
 
-            {/* Step 4: Practice */}
             <div className="journey-step-item">
               <div className="journey-icon-circle" style={{ borderColor: 'rgba(74, 222, 128, 0.7)', background: 'rgba(20, 83, 45, 0.4)' }}>
                 🎮
@@ -90,7 +86,6 @@ export function IntroModal({ onBegin }) {
 
             <span className="journey-arrow">→</span>
 
-            {/* Step 5: Reflect */}
             <div className="journey-step-item">
               <div className="journey-icon-circle" style={{ borderColor: 'rgba(129, 140, 248, 0.7)', background: 'rgba(49, 46, 129, 0.4)' }}>
                 📝
@@ -115,20 +110,26 @@ export function IntroModal({ onBegin }) {
       <div className="intro-bottom-cards">
         <div className="bottom-card">
           <span className="bottom-card-icon">📐</span>
-          <span>Circle Parts</span>
-          <span style={{ fontSize: '0.8rem', color: '#a4b0be', fontWeight: 600 }}>r, d & C</span>
+          <div className="bottom-card-text">
+            <span>Circle Parts</span>
+            <span className="bottom-card-sub">r, d & C</span>
+          </div>
         </div>
 
         <div className="bottom-card">
           <span className="bottom-card-icon">🧪</span>
-          <span>Simulations</span>
-          <span style={{ fontSize: '0.8rem', color: '#a4b0be', fontWeight: 600 }}>Interactive labs</span>
+          <div className="bottom-card-text">
+            <span>Simulations</span>
+            <span className="bottom-card-sub">Interactive labs</span>
+          </div>
         </div>
 
         <div className="bottom-card">
           <span className="bottom-card-icon">🏆</span>
-          <span>10 Game Worlds</span>
-          <span style={{ fontSize: '0.8rem', color: '#a4b0be', fontWeight: 600 }}>XP & awards</span>
+          <div className="bottom-card-text">
+            <span>10 Game Worlds</span>
+            <span className="bottom-card-sub">XP & awards</span>
+          </div>
         </div>
       </div>
     </div>

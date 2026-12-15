@@ -1,45 +1,88 @@
-/* src/components/simulations/Stations.css */
+/* src/styles/Stations.css */
 
-/* ─── Main Station Container (Single Viewport Fit) ───────────────────────── */
 .station-wrap {
   flex: 1;
   min-height: 0;
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(6px, 1vh, 10px) clamp(8px, 1.2vw, 16px);
-  gap: clamp(4px, 0.8vh, 8px);
+  padding: clamp(6px, 1vh, 12px) clamp(12px, 1.5vw, 20px);
+  gap: clamp(6px, 1vh, 10px);
   position: relative;
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
 }
 
-/* ─── Station Header & Badges ───────────────────────────────────────────── */
+/* ─── Station Header ────────────────────────────────────────────────────── */
 .station-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
   width: 100%;
   box-sizing: border-box;
-  padding: 0 2px;
+}
+
+.station-title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.station-icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
 }
 
 .station-title {
   color: #fcd34d;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
-  line-height: 1.2;
+  font-size: clamp(1.15rem, 1.6vw, 1.55rem);
+  line-height: 1.15;
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.station-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.step-roadmap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 0.9vw, 0.9rem);
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  color: #ffd54f;
 }
 
 .station-target-box {
@@ -49,676 +92,375 @@
   padding: 3px 12px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
 
 .station-target-label {
   font-family: var(--font-body);
-  font-size: clamp(0.8rem, 0.9vw, 0.9rem);
+  font-size: 0.82rem;
   font-weight: 800;
-  color: #cbd5e1;
+  color: #e2e8f0;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .station-target-num {
   color: #ffd54f;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+  font-size: 1.18rem;
   line-height: 1;
-  text-shadow: 0 0 10px rgba(255, 213, 79, 0.5);
 }
 
-/* ─── 2-Column Responsive Grid ──────────────────────────────────────────── */
-.station-grid-2col {
+/* ─── Main 2-Column Simulation Lab Grid (Zero Scroll on Desktop) ─────────── */
+.sim-lab-grid {
+  flex: 1;
+  min-height: 0;
+  max-height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(8px, 1.2vw, 14px);
+  grid-template-columns: 1.6fr 1fr;
+  gap: clamp(10px, 1.4vw, 18px);
+  width: 100%;
+  box-sizing: border-box;
   align-items: stretch;
-  flex: 1;
+  overflow: hidden;
+}
+
+/* Left Column: HUGE Interactive Simulation Canvas */
+.sim-canvas-panel {
+  background: rgba(11, 9, 34, 0.85);
+  border: 1.5px solid rgba(56, 189, 248, 0.32);
+  border-radius: 18px;
+  padding: clamp(8px, 1.1vh, 14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
   min-height: 0;
   max-height: 100%;
-  width: 100%;
+  box-shadow: inset 0 0 36px rgba(15, 23, 42, 0.65), 0 8px 28px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
   overflow: hidden;
 }
 
-.station-col-left,
-.station-col-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(4px, 0.8vh, 8px);
-  width: 100%;
-  min-height: 0;
-  max-height: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-/* ─── Station A: Interactive Coin Supply Grid ────────────────────────────── */
-.coin-supply-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.coin-supply-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(255, 255, 255, 0.08);
-  padding: 3px 6px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.coin-btn {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  border-radius: 8px;
-  padding: 5px 8px;
-  min-height: 38px;
-  cursor: pointer;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  transition: var(--transition-fast, 0.18s ease);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-  box-sizing: border-box;
-  user-select: none;
-}
-
-.coin-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.18);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
-}
-
-.coin-btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.coin-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.coin-btn-info {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.coin-icon {
-  font-size: 1.25rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.coin-label {
-  font-family: var(--font-display);
-  font-size: clamp(0.88rem, 1vw, 1rem);
-  font-weight: 900;
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.coin-count-pill {
-  font-family: var(--font-display);
-  font-size: clamp(0.85rem, 0.95vw, 0.98rem);
-  font-weight: 900;
-  background: rgba(0, 0, 0, 0.55);
-  padding: 2px 7px;
-  border-radius: var(--radius-pill, 9999px);
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  color: #ffffff;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.coin-minus {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  border-radius: 8px;
-  background: rgba(239, 68, 68, 0.2);
-  border: 1.5px solid rgba(239, 68, 68, 0.55);
-  color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 900;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: var(--transition-fast, 0.18s ease);
-  flex-shrink: 0;
-}
-
-.coin-minus:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.6);
-  border-color: rgba(239, 68, 68, 0.9);
-  color: #ffffff;
-}
-
-.coin-minus:disabled {
-  opacity: 0.25;
-  cursor: not-allowed;
-}
-
-/* ─── Running Calculation & Money Tray Bar ───────────────────────────────── */
-.running-ratio-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  background: rgba(12, 10, 32, 0.9);
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  text-align: center;
-  width: 100%;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-}
-
-.running-ratio-text {
-  font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.15vw, 1.18rem);
-  font-weight: 900;
-  color: #fcd34d;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.running-ratio-text.exact {
-  color: #4ade80;
-  text-shadow: 0 0 10px rgba(74, 222, 128, 0.6);
-}
-
-.running-ratio-text.over {
-  color: #f87171;
-  text-shadow: 0 0 10px rgba(248, 113, 113, 0.6);
-}
-
-.money-tray-display {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  box-sizing: border-box;
-  background: rgba(10, 8, 30, 0.75);
-  border: 2px dashed rgba(255, 255, 255, 0.28);
-  border-radius: 12px;
-  padding: 6px 10px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.tray-coins-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-  align-items: center;
-}
-
-.tray-coin-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  border-radius: 14px;
-  padding: 3px 10px;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 0.92rem;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-/* ─── Station B: Supermarket Scanner & Cart ─────────────────────────────── */
-.market-chips-pool {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.market-item-card {
-  padding: 6px 10px;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-size: clamp(0.88rem, 1vw, 1.02rem);
-  font-weight: 800;
-  cursor: pointer;
-  transition: var(--transition-fast, 0.18s ease);
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
-  min-height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  user-select: none;
-  background: rgba(30, 25, 75, 0.85);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-
-.market-item-card:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: #fbbf24;
-  background: rgba(251, 191, 36, 0.22);
-}
-
-.market-item-card.in-cart {
-  border-color: #4ade80;
-  background: #166534;
-  color: #ffffff;
-  font-weight: 900;
-  box-shadow: 0 0 12px rgba(74, 222, 128, 0.4);
-}
-
-.market-receipt-box {
-  background: #ffffff;
-  color: #09090b;
-  border: 2px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.9rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  box-sizing: border-box;
-}
-
-.market-receipt-header {
-  text-align: center;
-  font-weight: 900;
-  border-bottom: 2px dashed #94a3b8;
-  padding-bottom: 3px;
-  font-size: 0.85rem;
-  color: #18181b;
-}
-
-.market-receipt-row {
-  display: flex;
-  justify-content: space-between;
-  color: #18181b;
-  font-weight: 700;
-}
-
-.market-receipt-total {
-  border-top: 2px dashed #94a3b8;
-  padding-top: 4px;
-  font-weight: 900;
-  font-size: 1rem;
-  color: #09090b;
-  display: flex;
-  justify-content: space-between;
-  margin-top: auto;
-}
-
-/* ─── Station C: Live Change-Making Till & Step Ladder ───────────────────── */
-.till-drawer-grid {
+.sim-hud-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  box-sizing: border-box;
-}
-
-.till-coin-btn {
-  padding: 6px 4px;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 900;
-  cursor: pointer;
-  transition: var(--transition-fast, 0.18s ease);
-  min-height: 42px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-}
-
-.till-coin-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.18);
-}
-
-.change-ladder-box {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: rgba(15, 12, 38, 0.9);
-  padding: 6px 12px;
-  border-radius: 12px;
-  border: 2px solid rgba(245, 158, 11, 0.55);
-  width: 100%;
-  box-sizing: border-box;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
-.change-ladder-step {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-/* ─── Station D: Spot Error Station ─────────────────────────────────────── */
-.spot-steps-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.spot-step-card {
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: var(--transition-fast, 0.18s ease);
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  background: rgba(30, 25, 70, 0.85);
-  color: #ffffff;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  gap: 6px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.spot-step-card:hover:not(.selected-error) {
-  border-color: #fbbf24;
-  transform: translateY(-1px);
-  background: rgba(251, 191, 36, 0.2);
-}
-
-.spot-step-card.selected-error {
-  background: rgba(34, 197, 94, 0.35);
-  border-color: #4ade80;
-  box-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
-}
-
-.spot-step-card.selected-correct-step {
-  border-color: #f87171;
-  background: rgba(239, 68, 68, 0.35);
-}
-
-/* ─── Guide / Help Cards ────────────────────────────────────────────────── */
-.station-guide-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1.5px dashed rgba(255, 255, 255, 0.25);
+.sim-hud-tile {
+  background: rgba(30, 25, 78, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
-  padding: 8px 14px;
-  text-align: center;
+  padding: 5px 10px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  width: 100%;
-  box-sizing: border-box;
+  gap: 8px;
+  text-align: center;
 }
 
-.station-guide-text {
+.sim-hud-tile.highlight-gold {
+  border-color: rgba(251, 191, 36, 0.6);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.sim-hud-tile.highlight-cyan {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.sim-hud-tile.highlight-green {
+  border-color: rgba(74, 222, 128, 0.7);
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.sim-hud-label {
   font-family: var(--font-body);
+  font-size: clamp(0.8rem, 0.9vw, 0.92rem);
+  font-weight: 800;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.sim-hud-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.3vw, 1.32rem);
+  font-weight: 900;
+  color: #fde047;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.sim-svg-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.sim-svg-canvas {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.sim-scrubber-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(22, 18, 58, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 6px 14px;
+  flex-shrink: 0;
+}
+
+.sim-scrubber-label {
+  font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(0.92rem, 1.05vw, 1.05rem);
   color: #f8fafc;
-  line-height: 1.45;
-  font-weight: 700;
-  margin: 0;
+  white-space: nowrap;
 }
 
-/* ─── Success / Completion Panel ────────────────────────────────────────── */
-.station-success {
-  background: rgba(18, 16, 52, 0.96);
-  border: 2px solid rgba(34, 197, 94, 0.7);
-  border-radius: 14px;
-  padding: 10px 14px;
+.sim-range-slider {
+  flex: 1;
+  height: 10px;
+  accent-color: #fbbf24;
+  cursor: pointer;
+}
+
+/* Right Column: Zero-Scroll Inquiry & Controls Panel */
+.sim-controls-panel {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  width: 100%;
+  justify-content: space-between;
+  gap: clamp(8px, 1vh, 12px);
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
-.station-success .success-icon {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.station-success-msg {
+.sim-scenario-banner {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  padding: clamp(8px, 1vh, 12px) 14px;
   font-family: var(--font-body);
-  font-size: clamp(0.92rem, 1.08vw, 1.08rem);
-  color: #ffffff;
-  line-height: 1.35;
-  font-weight: 800;
-  margin: 0;
-}
-
-.station-success-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: nowrap;
-  justify-content: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.station-success-actions button {
-  padding: 6px 16px;
-  font-size: clamp(0.9rem, 1vw, 1rem);
-  font-weight: 800;
-  min-height: 38px;
-  flex: 1 1 auto;
-}
-
-/* ─── Station Action Buttons Row ────────────────────────────────────────── */
-.station-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: flex-start;
-  margin-top: auto;
-  width: 100%;
-  box-sizing: border-box;
+  font-size: clamp(0.96rem, 1.08vw, 1.12rem);
+  font-weight: 700;
+  line-height: 1.38;
+  color: #f1f5f9;
   flex-shrink: 0;
 }
 
-.station-actions button {
-  padding: 6px 14px;
-  min-height: 38px;
-  flex: 1 1 auto;
-  font-size: clamp(0.9rem, 1vw, 1rem);
-  font-weight: 800;
-  border-radius: 12px;
-}
-
-/* ─── Responsive Media Queries ──────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .station-wrap {
-    padding: 4px 6px;
-    gap: 4px;
-  }
-  .station-grid-2col {
-    grid-template-columns: 1fr;
-    gap: 6px;
-    overflow-y: auto;
-  }
-  .coin-supply-list {
-    grid-template-columns: 1fr 1fr;
-  }
-  .station-actions button,
-  .station-success-actions button {
-    min-height: 34px;
-    padding: 4px 10px;
-    font-size: 0.86rem;
-  }
-}
-
-/* ─── Centered Circle & Grade 6 Step-by-Step Layout ─────────────────────── */
-.sim-stage-centered {
-  flex: 1;
+.sim-step-card {
+  background: rgba(18, 14, 48, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: clamp(10px, 1.2vh, 15px) 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  width: 100%;
+  justify-content: center;
+  gap: clamp(6px, 0.9vh, 10px);
+  box-sizing: border-box;
+  flex: 1;
   min-height: 0;
-  max-height: 100%;
-  box-sizing: border-box;
 }
 
-.step-roadmap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  width: 100%;
+.sim-step-card.accent-gold {
+  border-color: rgba(251, 191, 36, 0.45);
 }
 
-.step-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 12px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-display);
-  font-size: clamp(0.74rem, 0.85vw, 0.86rem);
-  font-weight: 800;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.8);
-  transition: all 0.2s ease;
+.sim-step-card.accent-green {
+  border-color: rgba(74, 222, 128, 0.6);
+  background: rgba(16, 42, 34, 0.88);
 }
 
-.step-badge.active {
-  background: rgba(245, 158, 11, 0.25);
-  border-color: #f59e0b;
-  color: #ffd54f;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
-}
-
-.sim-circle-arena {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  flex: 1;
-  min-height: 160px;
-  max-height: 230px;
-  position: relative;
-  box-sizing: border-box;
-}
-
-.sim-circle-svg-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.25s ease, filter 0.25s ease;
-}
-
-.steps-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-@media (max-width: 768px) {
-  .steps-grid-3 {
-    grid-template-columns: 1fr;
-  }
-}
-
-.step-card {
-  background: rgba(20, 15, 52, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: left;
-}
-
-.step-card-num {
+.sim-step-heading {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 0.76rem;
-  color: #f59e0b;
+  font-size: clamp(0.94rem, 1.04vw, 1.06rem);
+  color: #fbbf24;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.step-card-title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.88rem;
-  color: #ffffff;
-  line-height: 1.25;
-}
-
-.ruler-track {
-  width: 100%;
-  max-width: 600px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1.5px solid rgba(56, 189, 248, 0.5);
-  border-radius: 12px;
-  padding: 6px 12px;
+  letter-spacing: 0.4px;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
+.sim-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: clamp(0.96rem, 1.08vw, 1.1rem);
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.sim-value-pill {
+  background: rgba(251, 191, 36, 0.18);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  color: #fde047;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1rem, 1.18vw, 1.22rem);
+  padding: 3px 11px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.sim-sub-note {
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 1vw, 1.02rem);
+  font-weight: 700;
+  color: #cbd5e1;
+  line-height: 1.38;
+  margin: 0;
+}
+
+.sim-formula-box {
+  background: rgba(76, 29, 149, 0.45);
+  border: 1.5px solid rgba(192, 132, 252, 0.48);
+  border-radius: 12px;
+  padding: clamp(7px, 0.9vh, 11px) 12px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.05rem, 1.28vw, 1.32rem);
+  color: #fde047;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.sim-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sim-chip-btn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(0.92rem, 1.02vw, 1.04rem);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sim-chip-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.sim-chip-btn.active-gold {
+  background: #fbbf24;
+  border-color: #fde047;
+  color: #18181b;
+  box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
+}
+
+.sim-chip-btn.active-cyan {
+  background: #38bdf8;
+  border-color: #7dd3fc;
+  color: #082f49;
+  box-shadow: 0 3px 10px rgba(56, 189, 248, 0.4);
+}
+
+.sim-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.sim-number-input {
+  flex: 1;
+  min-width: 90px;
+  background: #140f36;
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  border-radius: 12px;
+  padding: 7px 10px;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1rem, 1.15vw, 1.18rem);
+  text-align: center;
+  outline: none;
+}
+
+.sim-number-input:focus {
+  border-color: #fbbf24;
+}
+
+.sim-feedback-box {
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 1vw, 1.02rem);
+  font-weight: 800;
+  line-height: 1.32;
+  text-align: center;
+}
+
+.sim-feedback-box.success {
+  background: rgba(22, 101, 52, 0.55);
+  border: 1.5px solid rgba(74, 222, 128, 0.7);
+  color: #bbf7d0;
+}
+
+.sim-feedback-box.error {
+  background: rgba(153, 27, 27, 0.5);
+  border: 1.5px solid rgba(248, 113, 113, 0.7);
+  color: #fecaca;
+}
+
+.sim-feedback-box.hint {
+  background: rgba(120, 53, 15, 0.55);
+  border: 1.5px solid rgba(251, 191, 36, 0.6);
+  color: #fef08a;
+}
+
+.sim-action-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: clamp(0.98rem, 1.08vw, 1.1rem);
+  border-radius: 12px;
+}
+
+/* ─── Responsive Breakpoint ─────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .station-wrap {
+    overflow-y: auto;
+    padding: 6px 10px;
+  }
+  .sim-lab-grid {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .sim-controls-panel {
+    overflow: visible;
+  }
+  .sim-canvas-panel {
+    min-height: 320px;
+  }
+  .step-roadmap {
+    display: none;
+  }
+}
