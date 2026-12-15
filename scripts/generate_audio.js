@@ -1,138 +1,191 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getAllCorePhrases, VOICE_ID, MODEL_ID, STYLE_SETTINGS } from '../src/utils/narration.js';
+import { PRACTICE_WORLDS, ALL_100_QUESTIONS } from '../src/mathData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-const VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2';
-const API_KEY = 'sk_0af55b573c54fe31387443150c45624fed865ccc914cd486';
-
-const OUTPUT_DIR = path.join(__dirname, '..', 'public', 'assets', 'audio');
+const ROOT_DIR = path.join(__dirname, '..');
+const OUTPUT_DIR = path.join(ROOT_DIR, 'public', 'assets', 'audio');
+const AUDIO_MAP_PATH = path.join(ROOT_DIR, 'src', 'audioMap.js');
 
 if (!fs.existsSync(OUTPUT_DIR)) {
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 }
 
-const AUDIO_ITEMS = [
-  {
-    key: 'wonder_1',
-    text: 'Ever wondered why a giant Ferris wheel travels over 300 meters in just one single spin? How can we calculate the exact distance around a circle before building it?'
-  },
-  {
-    key: 'story_1',
-    text: 'Look around! Wheels, clocks, coins, and plates are all circles. But unlike squares or triangles with straight sides, how do we measure the distance all the way around a curved circle?'
-  },
-  {
-    key: 'story_2',
-    text: 'Every circle has two key measurements. The radius, r, is the distance from the center point to the outer edge. The diameter, d, stretches straight across the circle through the center. Diameter is always twice the radius: d equals 2 r.'
-  },
-  {
-    key: 'story_3',
-    text: 'The distance around the outside edge of a circle is called its circumference. If you wrapped a string tightly around a circle and unrolled it flat, that total length is the circumference!'
-  },
-  {
-    key: 'story_4',
-    text: 'Thousands of years ago, mathematicians made an amazing discovery! For EVERY circle in the universe, dividing its circumference by its diameter gives the exact same magic number: Pi, written as π, which is approximately 3.14 or 22 over 7.'
-  },
-  {
-    key: 'story_5',
-    text: 'Because Pi equals Circumference divided by Diameter, we get our first master formula! Circumference equals Pi times Diameter, or C equals π d.'
-  },
-  {
-    key: 'story_6',
-    text: 'Since diameter is twice the radius, we can replace d with 2 r to get our second master formula! Circumference equals 2 times Pi times radius, or C equals 2 π r.'
-  },
-  {
-    key: 'story_7',
-    text: "Let's see it in action! A bicycle wheel with a diameter of 70 centimeters travels C equals 22 over 7 times 70, which equals 220 centimeters in one full rotation. Knowing circumference lets engineers design wheels, tracks, and gears!"
-  },
-  {
-    key: 'story_8',
-    text: "Awesome job! You've learned how radius, diameter, Pi, and circumference work together. Now step into the simulation lab to wrap strings, test formulas, and reverse engineer circles!"
-  },
-  {
-    key: 'sim_1',
-    text: "Drag the slider to adjust the circle's radius. Click 'Wrap the String' to see how unrolling the perimeter reveals the circumference!"
-  },
-  {
-    key: 'sim_2',
-    text: 'In Formula Lab, use the given diameter to calculate circumference using C equals π d step by step!'
-  },
-  {
-    key: 'sim_3',
-    text: "In Reverse Engineer, given a circle's circumference, find its diameter by dividing by Pi!"
-  },
-  {
-    key: 'reflect_1',
-    text: 'Great work completing the module! In your own words, explain what circumference is and how radius, diameter, and Pi help us calculate it.'
-  },
-  {
-    key: 'cheer_1',
-    text: 'Awesome! Ribbon unrolled flat along the ruler!'
-  },
-  {
-    key: 'cheer_2',
-    text: 'Awesome reverse engineering!'
-  },
-  {
-    key: 'cheer_3',
-    text: 'Outstanding reflection! Lesson complete!'
-  },
-  {
-    key: 'cheer_4',
-    text: 'Correct! Excellent circumference math!'
-  },
-  {
-    key: 'instruct_1',
-    text: 'Not quite!'
+function loadEnvLocal() {
+  const envPath = path.join(ROOT_DIR, '.env.local');
+  const envVars = {};
+  if (!fs.existsSync(envPath)) return envVars;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx === -1) continue;
+    const k = trimmed.slice(0, eqIdx).trim();
+    const v = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '');
+    envVars[k] = v;
   }
-];
+  return envVars;
+}
+
+const envLocal = loadEnvLocal();
+const API_KEY =
+  process.env.VITE_ELEVENLABS_API_KEY ||
+  process.env.VITE_ELEVENBLAS_API_KEY ||
+  envLocal.VITE_ELEVENLABS_API_KEY ||
+  envLocal.VITE_ELEVENBLAS_API_KEY ||
+  '';
+
+const FORCE_ALL = process.argv.includes('--force');
+
+// Load previous AUDIO_MAP so unchanged phrases don't needlessly re-hit API
+let existingAudioMap = {};
+try {
+  const mod = await import('../src/audioMap.js');
+  if (mod && mod.AUDIO_MAP) existingAudioMap = mod.AUDIO_MAP;
+} catch (e) {}
+
+function buildAllPhrases() {
+  const items = [];
+  const core = getAllCorePhrases();
+
+  core.forEach((seg, idx) => {
+    const key = seg.key || `core_${idx}`;
+    items.push({
+      key,
+      text: seg.text,
+      style: seg.style || 'statement',
+      isCore: true,
+    });
+  });
+
+  PRACTICE_WORLDS.forEach((w) => {
+    items.push({
+      key: `world_${w.id}`,
+      text: `Welcome to World ${w.id + 1}: ${w.name}! Answer the 10 circumference questions to earn your stars!`,
+      style: 'encouragement',
+      isCore: false,
+    });
+  });
+
+  Object.keys(ALL_100_QUESTIONS).forEach((worldId) => {
+    ALL_100_QUESTIONS[worldId].forEach((q) => {
+      items.push({
+        key: q.key,
+        text: q.promptAudioText,
+        style: 'question',
+        isCore: false,
+      });
+    });
+  });
+
+  return items;
+}
 
 async function generateAudio(item) {
   const filePath = path.join(OUTPUT_DIR, `${item.key}.mp3`);
-  console.log(`Generating [${item.key}]...`);
+  const prevEntry = existingAudioMap[item.key];
+  const fileExists = fs.existsSync(filePath) && fs.statSync(filePath).size > 2000;
+  const textMatches = prevEntry && prevEntry.text === item.text;
 
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`;
-  const response = await fetch(url, {
+  if (!FORCE_ALL && fileExists && textMatches) {
+    return { status: 'skipped', key: item.key };
+  }
+
+  // If it's a non-core question/world file that already exists and wasn't forced, keep it
+  if (!FORCE_ALL && !item.isCore && fileExists) {
+    return { status: 'skipped', key: item.key };
+  }
+
+  if (!API_KEY) {
+    throw new Error('Missing VITE_ELEVENLABS_API_KEY (or VITE_ELEVENBLAS_API_KEY) in .env.local or environment.');
+  }
+
+  const voiceSettings = STYLE_SETTINGS[item.style] || STYLE_SETTINGS.statement;
+  console.log(`Generating [${item.key}] (${item.style})...`);
+
+  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
     method: 'POST',
     headers: {
       'xi-api-key': API_KEY,
       'Content-Type': 'application/json',
-      'Accept': 'audio/mpeg'
+      Accept: 'audio/mpeg',
     },
     body: JSON.stringify({
       text: item.text,
-      model_id: 'eleven_multilingual_v2',
-      voice_settings: {
-        stability: 0.5,
-        similarity_boost: 0.75,
-        style: 0.5,
-        use_speaker_boost: true
-      }
-    })
+      model_id: MODEL_ID,
+      voice_settings: voiceSettings,
+    }),
   });
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Failed to generate ${item.key}: ${response.status} ${response.statusText} - ${errorText}`);
+    throw new Error(`Failed ${item.key}: ${response.status} ${response.statusText} - ${errorText}`);
   }
 
   const arrayBuffer = await response.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
   fs.writeFileSync(filePath, buffer);
-  console.log(`Saved ${item.key}.mp3 (${buffer.length} bytes)`);
+  console.log(`  Saved ${item.key}.mp3 (${buffer.length} bytes)`);
+  return { status: 'generated', key: item.key };
+}
+
+function writeAudioMap(items) {
+  const audioMapObj = {};
+  const audioByTextObj = {};
+
+  for (const item of items) {
+    const file = `/assets/audio/${item.key}.mp3`;
+    const entry = {
+      text: item.text,
+      file,
+      style: item.style,
+    };
+    audioMapObj[item.key] = entry;
+    if (!audioByTextObj[item.text]) {
+      audioByTextObj[item.text] = { ...entry, key: item.key };
+    }
+  }
+
+  const content = `/* =========================================================================
+   AUDIO MAP — Auto-generated by scripts/generate_audio.js
+   Mapping ${items.length} keys & texts to pre-generated ElevenLabs .mp3 files
+   Voice: Alice (Voice ID: ${VOICE_ID})
+   ========================================================================= */
+export const AUDIO_MAP = ${JSON.stringify(audioMapObj, null, 2)};
+
+export const AUDIO_BY_TEXT = ${JSON.stringify(audioByTextObj, null, 2)};
+`;
+
+  fs.writeFileSync(AUDIO_MAP_PATH, content, 'utf8');
+  console.log(`Updated src/audioMap.js (${items.length} keys, ${Object.keys(audioByTextObj).length} unique texts).`);
 }
 
 async function main() {
-  for (const item of AUDIO_ITEMS) {
+  const items = buildAllPhrases();
+  console.log(`Total narration items in pipeline: ${items.length}`);
+
+  let generated = 0;
+  let skipped = 0;
+  let failed = 0;
+
+  for (const item of items) {
     try {
-      await generateAudio(item);
+      const res = await generateAudio(item);
+      if (res.status === 'generated') generated++;
+      else skipped++;
     } catch (err) {
-      console.error(`Error generating ${item.key}:`, err);
+      failed++;
+      console.error(`Error on [${item.key}]:`, err.message);
     }
   }
-  console.log('Finished generating audio files!');
+
+  writeAudioMap(items);
+  console.log(`Done! Generated: ${generated}, Skipped (up-to-date): ${skipped}, Failed: ${failed}`);
+  if (failed > 0) process.exitCode = 1;
 }
 
 main();

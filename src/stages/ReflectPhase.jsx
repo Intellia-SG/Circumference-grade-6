@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import '../styles/ReflectPhase.css';
 import { BgSymbols } from '../components/TopNav.jsx';
-import { AUDIO_MAP } from '../audioMap.js';
-import { narrate, cheer, stopNarration } from '../audio.js';
+import { reflectNarration, reflectCompleteNarration } from '../utils/narration.js';
+import { narrate, stopNarration } from '../audio.js';
 
 // Grade 6 Circumference Conceptual Reflection Questions
 const REFLECT_QUESTIONS = [
@@ -74,7 +74,7 @@ export function ReflectPhase({ xp = 0, stars = 0, bestStreak = 0, worldResults =
   useEffect(() => {
     if (!narrated.current) {
       narrated.current = true;
-      narrate(AUDIO_MAP.reflect_1, !muted);
+      narrate(reflectNarration(), !muted);
     }
     return () => stopNarration();
   }, [muted]);
@@ -85,7 +85,7 @@ export function ReflectPhase({ xp = 0, stars = 0, bestStreak = 0, worldResults =
 
   function handleSubmit() {
     setSubmitted(true);
-    cheer("Outstanding reflection! You are a Circumference Grand Master!");
+    narrate(reflectCompleteNarration(), !muted);
     try {
       confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
     } catch (e) {}

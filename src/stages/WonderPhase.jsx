@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import '../styles/WonderPhase.css';
 import { BgSymbols } from '../components/TopNav.jsx';
-import { AUDIO_MAP } from '../audioMap.js';
+import { wonderNarration } from '../utils/narration.js';
 import { narrate, stopNarration } from '../audio.js';
 
 export function WonderPhase({ muted, onNext }) {
   useEffect(() => {
-    narrate(AUDIO_MAP.wonder_1, !muted);
+    narrate(wonderNarration(), !muted);
     return () => stopNarration();
   }, [muted]);
 

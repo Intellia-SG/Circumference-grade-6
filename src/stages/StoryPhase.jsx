@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../styles/StoryPhase.css';
 import { BgSymbols } from '../components/TopNav.jsx';
-import { AUDIO_MAP } from '../audioMap.js';
+import { storyNarration } from '../utils/narration.js';
 import { narrate, stopNarration } from '../audio.js';
 
 const STORY_SLIDES = [
@@ -60,22 +60,19 @@ const STORY_SLIDES = [
 export function StoryPhase({ muted, onDone, onSlideChange }) {
   const [slideIdx, setSlideIdx] = useState(0);
   const slide = STORY_SLIDES[slideIdx];
+  const onSlideChangeRef = useRef(onSlideChange);
+  onSlideChangeRef.current = onSlideChange;
 
   useEffect(() => {
-    if (onSlideChange) {
-      onSlideChange(slideIdx + 1, STORY_SLIDES.length);
+    if (onSlideChangeRef.current) {
+      onSlideChangeRef.current(slideIdx + 1, STORY_SLIDES.length);
     }
-  }, [slideIdx, onSlideChange]);
+  }, [slideIdx]);
 
   useEffect(() => {
-    const segments = slide.audioKeys
-      .map(key => AUDIO_MAP[key])
-      .filter(Boolean);
-    if (segments.length > 0) {
-      narrate(segments, !muted);
-    }
+    narrate(storyNarration(slideIdx), !muted);
     return () => stopNarration();
-  }, [slideIdx, muted, slide.audioKeys]);
+  }, [slideIdx, muted]);
 
   const goNext = () => {
     if (slideIdx < STORY_SLIDES.length - 1) {

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import '../styles/SimulatePhase.css';
 import '../styles/Stations.css';
 import { BgSymbols } from '../components/TopNav.jsx';
-import { AUDIO_MAP } from '../audioMap.js';
+import { simulateNarration } from '../utils/narration.js';
 import { narrate, cheer, stopNarration } from '../audio.js';
 
 const STATION_ACTIVITIES = {
@@ -202,8 +202,7 @@ export function SimulatePhase({ muted, onNext }) {
       setProbeVal(currentActivity.defaultProbe);
     }
 
-    const key = `sim_${station}_${actIdx + 1}`;
-    if (AUDIO_MAP[key]) narrate(AUDIO_MAP[key], !muted);
+    narrate(simulateNarration(station, actIdx), !muted);
     return () => {
       cancelAnim();
       stopNarration();
